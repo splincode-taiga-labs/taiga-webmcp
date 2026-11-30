@@ -90,7 +90,17 @@ For forms, Angular Signal Forms can already expose forms directly with `provideE
 - Never expose sensitive component state or data automatically.
 - For consequential operations use an explicit user-confirmation flow.
 - Angular Signal Forms already support implicit WebMCP tools; use the native Angular integration rather than duplicating form serialization.
-- Publishing to the `@taiga-ui-labs` npm scope requires the corresponding npm organization permissions; the package is **not published** yet.
+- Publishing to the `@taiga-ui-labs` npm scope requires the corresponding npm organization permissions.
+
+## Releases
+
+Publish a GitHub Release from `main` using a tag such as `v0.1.0`. The [publish workflow](.github/workflows/publish.yml) uses the tag as the library version, runs unit tests, builds and checks the npm package, then publishes `dist/webmcp` via npm Trusted Publishing (OIDC). Stable versions use the `latest` dist-tag; prereleases such as `v0.2.0-beta.1` use `next`.
+
+One-time setup:
+
+1. If `@taiga-ui-labs/webmcp` does not exist on npm yet, publish an initial version manually from an authorized npm account (`npm ci`, `npm run build:lib`, `npm publish ./dist/webmcp --access public`). Use a new version for the first automated release.
+2. In the [npm package settings](https://www.npmjs.com/package/@taiga-ui-labs/webmcp/access), configure a GitHub Actions trusted publisher: organization `splincode-taiga-labs`, repository `taiga-webmcp`, workflow `publish.yml`, environment `npm`. Allow direct `npm publish`.
+3. Publish the next GitHub Release from `main` with a new `v`-prefixed version tag. No repository npm token is needed.
 
 ## References
 
