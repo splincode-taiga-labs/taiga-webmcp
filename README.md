@@ -100,7 +100,7 @@ One-time setup:
 
 1. If `@taiga-ui-labs/webmcp` does not exist on npm yet, publish an initial version manually from an authorized npm account (`npm ci`, `npm run build:lib`, `npm publish ./dist/webmcp --access public`). Use a new version for the first automated release.
 2. In the [npm package settings](https://www.npmjs.com/package/@taiga-ui-labs/webmcp/access), configure a GitHub Actions trusted publisher: organization `splincode-taiga-labs`, repository `taiga-webmcp`, workflow `publish.yml`, environment `npm`. Allow direct `npm publish`.
-3. Publish the next GitHub Release from `main` with a new `v`-prefixed version tag. No repository npm token is needed.
+3. Publish the next GitHub Release from `main` with a new `v`-prefixed version tag within two days of configuring the trusted publisher. No repository npm token is needed.
 
 ## References
 
