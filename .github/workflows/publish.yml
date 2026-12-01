@@ -54,6 +54,10 @@ jobs:
           fi
       - run: npm test
       - run: npm run build:lib
+      - name: Verify package documentation
+        run: |
+          test -f dist/webmcp/README.md
+          test -f dist/webmcp/LICENSE
       - run: npm pack --dry-run ./dist/webmcp
       - name: Publish with npm Trusted Publishing (OIDC)
         run: npm publish ./dist/webmcp --access public --tag "$DIST_TAG" --provenance
