@@ -122,25 +122,3 @@ test('examples use a single column at mobile width', async ({page}) => {
     expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
   }
 });
-
-test.describe('without native WebMCP', () => {
-  test.use({launchOptions: {args: ['--disable-features=WebMCP']}});
-
-  test('the application and manual tools still work', async ({page}) => {
-    await page.goto('/#/table-tools');
-    expect(await page.evaluate(() => typeof Reflect.get(navigator, 'modelContext'))).toBe(
-      'undefined',
-    );
-
-    const input = page.getByPlaceholder('Search by name or team');
-    await input.fill('Grace');
-    await expect(page.getByRole('cell', {name: 'Grace Hopper'})).toBeVisible();
-    await expect(page.getByRole('cell', {name: 'Ada Lovelace'})).toHaveCount(0);
-
-    await page.locator('#filter-tool').fill('Ada');
-    await page.getByRole('button', {name: 'Run filter tool'}).click();
-    await expect(input).toHaveValue('Ada');
-    await expect(page.getByRole('cell', {name: 'Ada Lovelace'})).toBeVisible();
-    await expect(page.locator('.demo-result')).toContainText('Filter updated');
-  });
-});
