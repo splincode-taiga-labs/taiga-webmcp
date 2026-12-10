@@ -29,7 +29,7 @@ export interface TuiWebMcpSelectionOptions {
 export interface TuiWebMcpReadOptions {
   readonly name: string;
   readonly description: string;
-  /** Only expose data the current user is authorized to access. */
+  /** Return a JSON-serializable snapshot of data the current user is authorized to access. */
   readonly read: () => unknown;
 }
 
