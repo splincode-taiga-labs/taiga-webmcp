@@ -52,6 +52,27 @@ describe('WebMCP tools', () => {
     expect(select).toHaveBeenCalledExactlyOnceWith('2');
   });
 
+  it('rejects empty or ambiguous single selections without mutation', () => {
+    const select = vi.fn();
+    const tool = tuiWebMcpSelectionTool({
+      name: 'select',
+      description: 'Select',
+      options: () => [
+        {id: '', label: 'Empty'},
+        {id: 'one', label: 'First'},
+        {id: 'one', label: 'Duplicate'},
+        {id: 'two', label: 'Valid'},
+      ],
+      select,
+    });
+
+    expect(tool.execute({id: ''}).isError).toBe(true);
+    expect(tool.execute({id: 'one'}).isError).toBe(true);
+    expect(select).not.toHaveBeenCalled();
+    expect(tool.execute({id: 'two'}).isError).toBeUndefined();
+    expect(select).toHaveBeenCalledExactlyOnceWith('two');
+  });
+
   it('selects several approved stable IDs atomically and preserves input order', () => {
     const select = vi.fn();
     const tool = tuiWebMcpMultiSelectionTool({
@@ -165,6 +186,27 @@ describe('WebMCP tools', () => {
     expect(tool.execute().content[0]?.text).toBe('{"count":2}');
     expect(read).toHaveBeenCalledOnce();
   });
+
+  it('reports unserializable snapshots without exposing serialization errors', () => {
+    const circular: {self?: unknown} = {};
+    circular.self = circular;
+
+    for (const value of [undefined, 1n, circular]) {
+      const tool = tuiWebMcpReadTool({name: 'read', description: 'Read', read: () => value});
+
+      expect(tool.execute()).toEqual({
+        content: [{type: 'text', text: 'Snapshot is not JSON serializable'}],
+        isError: true,
+      });
+    }
+  });
+
+  it('serializes an explicit null snapshot', () => {
+    const tool = tuiWebMcpReadTool({name: 'read', description: 'Read', read: () => null});
+
+    expect(tool.execute()).toEqual({content: [{type: 'text', text: 'null'}]});
+  });
+
   it('sorts only whitelisted columns in supported directions', () => {
     const setSort = vi.fn();
     const tool = tuiWebMcpSortTool({

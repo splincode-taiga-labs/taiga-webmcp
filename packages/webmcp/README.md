@@ -8,6 +8,31 @@ npm install @taiga-ui-labs/webmcp
 
 Use semantic tools for filtering, sorting, selection, pagination, and read-only state snapshots. The host application owns its state, authorization rules, and tool names.
 
+## Quick start
+
+Register a tool in the application providers and bind your existing UI to the same signal:
+
+```ts
+import {type ApplicationConfig, provideExperimentalWebMcpTools, signal} from '@angular/core';
+import {tuiWebMcpFilterTool} from '@taiga-ui-labs/webmcp';
+
+export const query = signal('');
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideExperimentalWebMcpTools([
+      tuiWebMcpFilterTool({
+        name: 'filterEmployees',
+        description: 'Filter employees by name.',
+        setQuery: (value) => query.set(value),
+      }),
+    ]),
+  ],
+};
+```
+
+This package requires Angular 22. Taiga UI is optional: the helpers do not import UI components. Native tool discovery requires a browser with WebMCP support.
+
 - [Live demo and API](https://splincode-taiga-labs.github.io/taiga-webmcp/)
 - [Source, usage examples, and compatibility](https://github.com/splincode-taiga-labs/taiga-webmcp)
 

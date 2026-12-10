@@ -12,6 +12,18 @@ export function tuiWebMcpReadTool(config: TuiWebMcpReadOptions) {
       properties: {},
       additionalProperties: false,
     } as const,
-    execute: () => tuiWebMcpTextResult(JSON.stringify(config.read())),
+    execute: () => {
+      const value = config.read();
+
+      try {
+        const text = JSON.stringify(value);
+
+        return text === undefined
+          ? tuiWebMcpTextResult('Snapshot is not JSON serializable', true)
+          : tuiWebMcpTextResult(text);
+      } catch {
+        return tuiWebMcpTextResult('Snapshot is not JSON serializable', true);
+      }
+    },
   };
 }

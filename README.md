@@ -16,6 +16,7 @@ npm run format:check
 npm run lint
 npm test
 npm run build:lib
+bash scripts/check-package.sh
 npm run build:demo
 npx playwright install chromium
 npm run test:e2e
@@ -94,13 +95,23 @@ For forms, Angular Signal Forms can already expose forms directly with `provideE
 
 ## Releases
 
-Publish a GitHub Release from `main` using a tag such as `v0.1.0`. The [publish workflow](.github/workflows/publish.yml) uses the tag as the library version, runs unit tests, builds and checks the npm package, then publishes `dist/webmcp` via npm Trusted Publishing (OIDC). Stable versions use the `latest` dist-tag; prereleases such as `v0.2.0-beta.1` use `next`.
+Publish a GitHub Release from `main` using a tag such as `v0.1.0`. The [publish workflow](.github/workflows/publish.yml) uses the tag as the library version, runs unit tests, builds and checks the npm package in an isolated Angular consumer, then publishes `dist/webmcp` via npm Trusted Publishing (OIDC). Stable versions use the `latest` dist-tag; prereleases such as `v0.2.0-beta.1` use `next`.
 
 One-time setup:
 
-1. If `@taiga-ui-labs/webmcp` does not exist on npm yet, publish an initial version manually from an authorized npm account (`npm ci`, `npm run build:lib`, `npm publish ./dist/webmcp --access public`). Use a new version for the first automated release.
+1. If `@taiga-ui-labs/webmcp` does not exist on npm yet, bootstrap it from a clean checkout of `main` using an authorized npm account. Publish the prerelease to `next` so that `0.1.0` remains available for the first automated release:
+
+   ```bash
+   npm ci
+   npm version 0.1.0-beta.0 --workspace @taiga-ui-labs/webmcp --no-git-tag-version --ignore-scripts
+   npm run build:lib
+   bash scripts/check-package.sh
+   npm publish ./dist/webmcp --access public --tag next
+   ```
+
+   The version command changes local package metadata; do not commit the temporary prerelease version.
 2. In the [npm package settings](https://www.npmjs.com/package/@taiga-ui-labs/webmcp/access), configure a GitHub Actions trusted publisher: organization `splincode-taiga-labs`, repository `taiga-webmcp`, workflow `publish.yml`, environment `npm`. Allow direct `npm publish`.
-3. Publish the next GitHub Release from `main` with a new `v`-prefixed version tag within two days of configuring the trusted publisher. No repository npm token is needed.
+3. Publish GitHub Release `v0.1.0` from `main` within two days of configuring the trusted publisher. No repository npm token is needed. Verify the npm version with `npm view @taiga-ui-labs/webmcp dist-tags`.
 
 ## References
 

@@ -8,18 +8,19 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
     description: config.description,
     inputSchema: {
       type: 'object',
-      properties: {id: {type: 'string'}},
+      properties: {id: {type: 'string', minLength: 1}},
       required: ['id'],
       additionalProperties: false,
     } as const,
     execute: ({id}: {id: unknown}) => {
-      if (typeof id !== 'string') {
+      if (typeof id !== 'string' || !id) {
         return tuiWebMcpTextResult('Invalid selection ID', true);
       }
 
-      const option = config.options().find((item) => item.id === id);
+      const matches = config.options().filter((item) => item.id === id);
+      const [option] = matches;
 
-      if (!option) {
+      if (!option || matches.length !== 1) {
         return tuiWebMcpTextResult('Selection is not available', true);
       }
 

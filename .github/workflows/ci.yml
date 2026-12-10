@@ -21,7 +21,8 @@ jobs:
         run: |
           test -f dist/webmcp/README.md
           test -f dist/webmcp/LICENSE
-      - run: npm pack --dry-run ./dist/webmcp
+      - name: Verify the packed library in an isolated Angular consumer
+        run: bash scripts/check-package.sh
       - run: npm run build:demo
       - run: npx playwright install --only-shell chromium
       - run: npm run test:e2e
