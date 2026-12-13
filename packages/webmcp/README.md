@@ -42,4 +42,6 @@ Helpers reject malformed input objects and unexpected properties before accessin
 
 Direct callers should use `await tool.execute(args)` for both synchronous and asynchronous callbacks. Existing synchronous callbacks still return their result synchronously at runtime; the TypeScript return type now also permits a promise. Read callbacks may resolve a snapshot asynchronously. Selection options and pagination totals must remain synchronous. Callback failures produce a generic error result without exposing exception messages. Angular's `inject()` must run before the first `await`; capture dependencies synchronously. The helpers do not serialize concurrent operations, cancel in-flight callbacks, or roll back application side effects.
 
+Register descriptors in application or route providers. For route-scoped tools use Angular's `withAutoCleanupInjectors()` and an appropriate route reuse strategy. Tool names must be unique among simultaneously registered tools, including Signal Forms. Do not register the same name in multiple mounted components or overlapping injectors. Angular owns registration and cleanup; the helpers do not cancel operations already in progress.
+
 Licensed under Apache-2.0. This is a community project, not an official Taiga UI release.
