@@ -11,7 +11,8 @@ import {MULTI_SELECT_EXAMPLE} from './webmcp-examples';
       <ng-template pageTab>
         <p>
           Select several allowed values by their stable IDs. The same state drives a native Taiga UI
-          MultiSelect and WebMCP tools.
+          MultiSelect and WebMCP tools. The tools and their state belong to this route and are
+          released when you leave it.
         </p>
         <tui-doc-example id="multi-select" heading="Teams · Multiple selection" [content]="example">
           <app-webmcp-multi-select />

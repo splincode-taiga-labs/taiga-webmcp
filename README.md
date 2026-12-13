@@ -60,6 +60,12 @@ export const providers = [
 
 The corresponding Taiga UI input binds to the same state. In real applications, locate tools at app/route injector scope. For route-level tools enable `withAutoCleanupInjectors()`.
 
+### Registration and lifetime
+
+The library creates descriptors only. Angular registers them and unregisters them when their associated injector is destroyed. The demo keeps table tools and table state at application scope; MultiSelect tools and their state live in the `multi-select` route's providers. Leaving that route removes its tools; re-entering creates fresh state. The router uses `withAutoCleanupInjectors()` with its default reuse strategy. Custom reuse strategies must implement the relevant cleanup hooks; retained routes can keep their injectors alive.
+
+Use unique names across all simultaneously registered tools, including implicit Signal Forms tools. Do not register a tool with the same name in both root and route providers, sibling routes that can overlap during navigation, or multiple mounted instances of a form/component. Register shared tools once at an appropriate common scope. The library does not rename tools, maintain a global registry, or cancel operations that have already started when an injector is destroyed.
+
 ## Taiga UI MultiSelect integration
 
 The `#/multi-select` example connects a native `tuiMultiSelect` control with `tuiWebMcpMultiSelectionTool`, using **stable IDs for agent calls** and readable labels for Taiga UI. The companion `readDemoTeamOptions` tool exposes allowed IDs to the agent without scraping the DOM. A rejected selection never partially changes UI state. Selection order is preserved, and `ids: []` clears the selection. The library does not import Taiga UI components: it operates on host-application state.
@@ -128,7 +134,7 @@ Licensed under Apache-2.0.
 
 ## Browser WebMCP integration tests
 
-Playwright 1.64+ runs Chromium with the experimental `--enable-features=WebMCP` flag. Alongside documentation smoke checks, the E2E suite discovers application-registered tools through `page.webmcp.tools()` and calls them through `page.webmcp.callTool()`. The tests assert that filter, sort, pagination, single selection and multi-selection update the real Taiga UI and that Signal Forms tools are removed when the form is unmounted.
+Playwright 1.64+ runs Chromium with the experimental `--enable-features=WebMCP` flag. Alongside documentation smoke checks, the E2E suite discovers application-registered tools through `page.webmcp.tools()` and calls them through `page.webmcp.callTool()`. The tests assert that filter, sort, pagination, single selection and multi-selection update the real Taiga UI and that route-scoped tools and Signal Forms tools are removed and registered again on same-document navigation. The lifecycle suite also checks fresh route state, persistent root state and no duplicate names; the feature-disabled suite covers manual route tools.
 
 This tests the **browser's WebMCP API** and Angular's registration lifecycle, not just direct execution of descriptor callbacks. The browser API remains experimental and may require updates as specifications evolve. Do not enable the experimental feature by default in production clients.
 

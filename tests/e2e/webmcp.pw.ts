@@ -79,32 +79,6 @@ test('the browser API rejects invalid arguments without mutating UI state', asyn
   await expect(page.getByText('Selected: Nobody')).toBeVisible();
 });
 
-test('the Signal Forms tool registers only while its form is mounted', async ({page}) => {
-  await page.goto('/#/table-tools');
-
-  await expect
-    .poll(async () => (await page.webmcp.tools()).map((tool) => tool.name))
-    .not.toContain('saveDemoEmployeeDraft');
-
-  await page.goto('/#/signal-forms');
-  await expect
-    .poll(async () => (await page.webmcp.tools()).map((tool) => tool.name))
-    .toContain('saveDemoEmployeeDraft');
-
-  const result: unknown = await page.webmcp.callTool('saveDemoEmployeeDraft', {
-    fullName: 'Ada Lovelace',
-    email: 'ada@example.com',
-    team: 'Platform',
-  });
-  expect(JSON.stringify(result)).not.toContain('"isError":true');
-  await expect(page.locator('.demo-result')).toContainText('ada@example.com');
-
-  await page.goto('/#/table-tools');
-  await expect
-    .poll(async () => (await page.webmcp.tools()).map((tool) => tool.name))
-    .not.toContain('saveDemoEmployeeDraft');
-});
-
 test('native WebMCP multi-selection synchronizes with Taiga UI and clears atomically', async ({
   page,
 }) => {

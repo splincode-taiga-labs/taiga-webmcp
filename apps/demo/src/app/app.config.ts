@@ -15,6 +15,7 @@ import {
 import {provideTaiga} from '@taiga-ui/core';
 import {provideHighlightOptions} from 'ngx-highlightjs';
 
+import {DemoState} from './demo-state';
 import {
   FILTER_TOOL,
   MULTI_SELECTION_TOOL,
@@ -51,6 +52,11 @@ const routes: Routes = [
   {
     path: 'multi-select',
     data: {title: 'MultiSelect'},
+    providers: [
+      DemoState,
+      provideExperimentalWebMcpTools([MULTI_SELECTION_TOOL]),
+      provideExperimentalWebMcpTools([READ_TEAM_OPTIONS_TOOL]),
+    ],
     loadComponent: () => import('./multi-select.page').then((m) => m.MultiSelectPage),
   },
   {
@@ -71,8 +77,6 @@ export const appConfig: ApplicationConfig = {
     provideExperimentalWebMcpTools([READ_TOOL]),
     provideExperimentalWebMcpTools([SORT_TOOL]),
     provideExperimentalWebMcpTools([PAGINATION_TOOL]),
-    provideExperimentalWebMcpTools([MULTI_SELECTION_TOOL]),
-    provideExperimentalWebMcpTools([READ_TEAM_OPTIONS_TOOL]),
     {
       provide: TUI_DOC_PAGES,
       useValue: DOC_PAGES,
