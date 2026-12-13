@@ -8,7 +8,7 @@ export interface TuiWebMcpFilterOptions {
   readonly name: string;
   readonly description: string;
   /** Update the same state that drives your Taiga UI input/table. */
-  readonly setQuery: (query: string) => void;
+  readonly setQuery: (query: string) => void | PromiseLike<void>;
   readonly maxLength?: number;
 }
 
@@ -23,13 +23,13 @@ export interface TuiWebMcpSelectionOptions {
   readonly description: string;
   /** Read allowed values when the tool executes, not at registration time. */
   readonly options: () => readonly TuiWebMcpSelectionOption[];
-  readonly select: (id: string) => void;
+  readonly select: (id: string) => void | PromiseLike<void>;
 }
 
 export interface TuiWebMcpReadOptions {
   readonly name: string;
   readonly description: string;
-  /** Return a JSON-serializable snapshot of data the current user is authorized to access. */
+  /** Return a JSON-serializable snapshot (or promise of one) authorized for the current user. */
   readonly read: () => unknown;
   /** Optional maximum UTF-8 byte length of the serialized snapshot. */
   readonly maxBytes?: number;
@@ -47,7 +47,7 @@ export interface TuiWebMcpSortOptions {
   readonly description: string;
   /** Only explicitly approved columns may be exposed to agents. */
   readonly columns: readonly string[];
-  readonly setSort: (sort: TuiWebMcpSortState) => void;
+  readonly setSort: (sort: TuiWebMcpSortState) => void | PromiseLike<void>;
 }
 
 export interface TuiWebMcpPaginationState {
@@ -62,7 +62,7 @@ export interface TuiWebMcpPaginationOptions {
   readonly pageSizes: readonly number[];
   /** Read the filtered total on each invocation, never reuse stale bounds. */
   readonly getTotal: () => number;
-  readonly setPagination: (pagination: TuiWebMcpPaginationState) => void;
+  readonly setPagination: (pagination: TuiWebMcpPaginationState) => void | PromiseLike<void>;
 }
 
 /** Configuration for an atomic selection of multiple stable IDs. */
@@ -72,7 +72,7 @@ export interface TuiWebMcpMultiSelectionOptions {
   /** Only choices currently authorized and available to the user. */
   readonly options: () => readonly TuiWebMcpSelectionOption[];
   /** Replaces the whole selection, including when ids is empty. */
-  readonly select: (ids: readonly string[]) => void;
+  readonly select: (ids: readonly string[]) => void | PromiseLike<void>;
   /** Maximum number of selected items; defaults to 100. */
   readonly maxSelection?: number;
 }

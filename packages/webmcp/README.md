@@ -38,6 +38,8 @@ This package requires Angular 22. Taiga UI is optional: the helpers do not impor
 
 Angular and browser WebMCP APIs are experimental. Tool registration is not an authorization mechanism.
 
-Helpers reject malformed input objects and unexpected properties before accessing application state. Validation failures do not invoke mutation callbacks. Read tools accept an empty object or a direct call without arguments. Mutation callbacks currently have a synchronous contract; the library does not roll back application side effects.
+Helpers reject malformed input objects and unexpected properties before accessing application state. Validation failures do not invoke mutation callbacks. Read tools accept an empty object or a direct call without arguments. Mutation callbacks may return a promise; success is reported only after it resolves. The library does not roll back application side effects.
+
+Direct callers should use `await tool.execute(args)` for both synchronous and asynchronous callbacks. Existing synchronous callbacks still return their result synchronously at runtime; the TypeScript return type now also permits a promise. Read callbacks may resolve a snapshot asynchronously. Selection options and pagination totals must remain synchronous. Callback failures produce a generic error result without exposing exception messages. Angular's `inject()` must run before the first `await`; capture dependencies synchronously. The helpers do not serialize concurrent operations, cancel in-flight callbacks, or roll back application side effects.
 
 Licensed under Apache-2.0. This is a community project, not an official Taiga UI release.

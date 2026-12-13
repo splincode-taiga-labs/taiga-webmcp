@@ -17,19 +17,21 @@ export class WebMcpMultiSelect {
   protected readonly idsInput = signal('team-platform, team-design');
   protected readonly result = signal('Run a tool to see its response.');
 
-  protected select(): void {
+  protected async select(): Promise<void> {
     const ids = this.idsInput()
       .split(',')
       .map((id) => id.trim())
       .filter(Boolean);
-    const response = runInInjectionContext(this.injector, () =>
+    const response = await runInInjectionContext(this.injector, () =>
       MULTI_SELECTION_TOOL.execute({ids}),
     );
     this.result.set(response.content[0]?.text ?? '');
   }
 
-  protected read(): void {
-    const response = runInInjectionContext(this.injector, () => READ_TEAM_OPTIONS_TOOL.execute());
+  protected async read(): Promise<void> {
+    const response = await runInInjectionContext(this.injector, () =>
+      READ_TEAM_OPTIONS_TOOL.execute(),
+    );
     this.result.set(response.content[0]?.text ?? '');
   }
 }

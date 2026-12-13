@@ -1,4 +1,5 @@
 import {hasExactInputKeys} from './input';
+import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpFilterOptions} from './types';
 
@@ -22,7 +23,7 @@ export function tuiWebMcpFilterTool(config: TuiWebMcpFilterOptions) {
       required: ['query'],
       additionalProperties: false,
     } as const,
-    execute: (input: unknown) => {
+    execute: runTool((input: unknown) => {
       if (!hasExactInputKeys(input, ['query'])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
@@ -37,8 +38,7 @@ export function tuiWebMcpFilterTool(config: TuiWebMcpFilterOptions) {
         return tuiWebMcpTextResult('Invalid query', true);
       }
 
-      config.setQuery(query);
-      return tuiWebMcpTextResult('Filter updated');
-    },
+      return resolveToolValue(config.setQuery(query), () => tuiWebMcpTextResult('Filter updated'));
+    }),
   };
 }

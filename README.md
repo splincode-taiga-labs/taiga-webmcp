@@ -88,12 +88,14 @@ For forms, Angular Signal Forms can already expose forms directly with `provideE
 - The WebMCP browser specification and Angular WebMCP APIs are **experimental**.
 - Runtime argument validation is essential even when an input schema is declared.
 - Helpers reject malformed argument objects, missing required fields and extra properties before calling application callbacks. Read tools accept an empty object or a direct call without arguments. Filter limits count Unicode code points, as in JSON Schema.
-- Validation failures do not call the mutation callback. Once a callback starts, the application owns its effects and errors; the library does not roll them back. Mutation callbacks currently have a synchronous contract.
+- Validation failures do not call the mutation callback. Once a callback starts, the application owns its effects and errors; the library does not roll them back. Mutation callbacks may return a promise; success is reported only after it resolves.
 - Tools are not an authorization mechanism. Apply server-side access control.
 - Never expose sensitive component state or data automatically.
 - For consequential operations use an explicit user-confirmation flow.
 - Angular Signal Forms already support implicit WebMCP tools; use the native Angular integration rather than duplicating form serialization.
 - Publishing to the `@taiga-ui-labs` npm scope requires the corresponding npm organization permissions.
+
+Direct callers should use `await tool.execute(args)` for both synchronous and asynchronous callbacks. Existing synchronous callbacks still return their result synchronously at runtime; the TypeScript return type now also permits a promise. Read callbacks may resolve a snapshot asynchronously. Selection options and pagination totals must remain synchronous. Callback failures produce a generic error result without exposing exception messages. Angular's `inject()` must run before the first `await`; capture dependencies synchronously. The helpers do not serialize concurrent operations, cancel in-flight callbacks, or roll back application side effects.
 
 ## Releases
 

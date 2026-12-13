@@ -1,4 +1,5 @@
 import {hasExactInputKeys} from './input';
+import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpPaginationOptions} from './types';
 
@@ -26,7 +27,7 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
       required: ['page', 'size'],
       additionalProperties: false,
     } as const,
-    execute: (input: unknown) => {
+    execute: runTool((input: unknown) => {
       if (!hasExactInputKeys(input, ['page', 'size'])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
@@ -56,8 +57,9 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
         return tuiWebMcpTextResult(`Page out of range (last page: ${lastPage})`, true);
       }
 
-      config.setPagination({page, size});
-      return tuiWebMcpTextResult(`Showing page ${page} (size ${size}; total ${total})`);
-    },
+      return resolveToolValue(config.setPagination({page, size}), () =>
+        tuiWebMcpTextResult(`Showing page ${page} (size ${size}; total ${total})`),
+      );
+    }),
   };
 }
