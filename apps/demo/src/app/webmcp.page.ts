@@ -55,6 +55,8 @@ import {SIGNAL_FORM_EXAMPLE, TABLE_EXAMPLE} from './webmcp-examples';
         <p>
           Each helper returns a descriptor for Angular's
           <code>provideExperimentalWebMcpTools</code>. Nothing is registered automatically.
+        </p>
+        <p>
           Table tools are application-scoped; MultiSelect tools are route-scoped and removed when
           its route injector is destroyed.
         </p>
