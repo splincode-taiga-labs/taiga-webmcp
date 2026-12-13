@@ -12,5 +12,7 @@ export function hasExactInputKeys(
     return false;
   }
 
-  return Object.keys(input).length === keys.length && keys.every((key) => Object.hasOwn(input, key));
+  return (
+    Object.keys(input).length === keys.length && keys.every((key) => Object.hasOwn(input, key))
+  );
 }
