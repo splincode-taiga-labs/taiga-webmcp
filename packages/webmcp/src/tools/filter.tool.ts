@@ -17,6 +17,7 @@ export function tuiWebMcpFilterTool(config: TuiWebMcpFilterOptions) {
   return {
     name: config.name,
     description: config.description,
+    annotations: {readOnlyHint: false},
     inputSchema: {
       type: 'object',
       properties: {query: {type: 'string', maxLength}},

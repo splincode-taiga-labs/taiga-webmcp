@@ -56,7 +56,7 @@ export const READ_TOOL = tuiWebMcpReadTool({
       query: state.query(),
       sort: {column: state.sortColumn(), direction: state.sortDirection()},
       pagination: {page: state.page(), size: state.size(), total: state.filteredEmployees().length},
-      employees: state.visibleEmployees(),
+      employees: state.visibleEmployees().map(({id, name, team}) => ({id, name, team})),
     };
   },
 });
@@ -75,6 +75,9 @@ export const READ_TEAM_OPTIONS_TOOL = tuiWebMcpReadTool({
   description: 'List available team IDs and the currently selected IDs.',
   read: () => {
     const state = inject(DemoState);
-    return {options: state.teamOptions, selectedIds: state.selectedTeamIds()};
+    return {
+      options: state.teamOptions.map(({id, label}) => ({id, label})),
+      selectedIds: state.selectedTeamIds(),
+    };
   },
 });

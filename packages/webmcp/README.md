@@ -36,7 +36,7 @@ This package requires Angular 22. Taiga UI is optional: the helpers do not impor
 - [Live demo and API](https://splincode-taiga-labs.github.io/taiga-webmcp/)
 - [Source, usage examples, and compatibility](https://github.com/splincode-taiga-labs/taiga-webmcp)
 
-Angular and browser WebMCP APIs are experimental. Tool registration is not an authorization mechanism.
+Angular and browser WebMCP APIs are experimental. Tool registration, input schemas and annotations are not authorization mechanisms. Read tools advertise read-only behavior; mutation helpers advertise state-changing behavior. Read snapshots and selection labels may contain untrusted data. Project only authorized fields, check permissions at execution time and authorize every server request. For consequential operations require real user confirmation in the application. See the [security guide](https://github.com/splincode-taiga-labs/taiga-webmcp/blob/main/docs/security.md).
 
 Helpers reject malformed input objects and unexpected properties before accessing application state. Validation failures do not invoke mutation callbacks. Read tools accept an empty object or a direct call without arguments. Mutation callbacks may return a promise; success is reported only after it resolves. The library does not roll back application side effects.
 

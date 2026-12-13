@@ -29,8 +29,19 @@ test('Angular exposes the semantic table tools to the browser agent', async ({pa
   await expect(page.getByRole('cell', {name: 'Ada Lovelace'})).toHaveCount(0);
 
   const read: unknown = await page.webmcp.callTool('readDemoEmployees', {});
-  expect(JSON.stringify(read)).toContain('Grace Hopper');
-  expect(JSON.stringify(read)).not.toContain('Ada Lovelace');
+  expect(read).toMatchObject({
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify({
+          query: 'Grace',
+          sort: {column: 'name', direction: 'asc'},
+          pagination: {page: 0, size: 2, total: 1},
+          employees: [{id: 'emp-102', name: 'Grace Hopper', team: 'Platform'}],
+        }),
+      },
+    ],
+  });
 });
 
 test('sort and paginate via WebMCP update the same visible Taiga UI table', async ({page}) => {
@@ -117,4 +128,46 @@ test('native WebMCP multi-selection synchronizes with Taiga UI and clears atomic
   const cleared: unknown = await page.webmcp.callTool('selectDemoTeams', {ids: []});
   expect(cleared).toMatchObject({content: [{type: 'text', text: 'Selected 0 items'}]});
   await expect(page.getByTestId('selected-team-ids')).toContainText('None');
+});
+
+test('a known employee outside the live selection scope is rejected', async ({page}) => {
+  await page.goto('/#/table-tools');
+  await expect.poll(async () => (await page.webmcp.tools()).length).toBeGreaterThanOrEqual(5);
+
+  await page.webmcp.callTool('filterDemoEmployees', {query: 'Ada'});
+  await page.webmcp.callTool('selectDemoEmployee', {id: 'emp-101'});
+  await expect(page.getByText('Selected: Ada Lovelace')).toBeVisible();
+
+  await page.webmcp.callTool('filterDemoEmployees', {query: 'Grace'});
+  const accepted: unknown = await page.webmcp.callTool('selectDemoEmployee', {id: 'emp-102'});
+  expect(accepted).toMatchObject({content: [{type: 'text', text: 'Selected: Grace Hopper'}]});
+  await expect(page.getByText('Selected: Grace Hopper')).toBeVisible();
+
+  const denied: unknown = await page.webmcp.callTool('selectDemoEmployee', {id: 'emp-101'});
+  expect(denied).toMatchObject({isError: true});
+  await expect(page.getByText('Selected: Grace Hopper')).toBeVisible();
+});
+
+test('invalid Signal Forms submissions preserve the saved draft', async ({page}) => {
+  await page.goto('/#/signal-forms');
+  await expect
+    .poll(async () => (await page.webmcp.tools()).map(({name}) => name))
+    .toContain('saveDemoEmployeeDraft');
+
+  const saved = {fullName: 'Ada Lovelace', email: 'ada@example.com', team: 'Platform'};
+  const accepted: unknown = await page.webmcp.callTool('saveDemoEmployeeDraft', saved);
+  expect(accepted).toMatchObject({
+    content: [{type: 'text', text: 'Form submitted successfully.'}],
+  });
+  const result = page.locator('.demo-result');
+  await expect(result).toContainText('ada@example.com');
+
+  const denied: unknown = await page.webmcp.callTool('saveDemoEmployeeDraft', {
+    fullName: 'Grace Hopper',
+    email: 'grace@example.com',
+    team: 'Unknown team',
+  });
+  expect(JSON.stringify(denied)).toContain('Form submission failed');
+  await expect(result).toContainText('ada@example.com');
+  await expect(result).not.toContainText('grace@example.com');
 });

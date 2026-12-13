@@ -18,6 +18,7 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
   return {
     name: config.name,
     description: config.description,
+    annotations: {readOnlyHint: false},
     inputSchema: {
       type: 'object',
       properties: {

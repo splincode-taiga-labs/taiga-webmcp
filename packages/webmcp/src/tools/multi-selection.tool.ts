@@ -17,6 +17,7 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
   return {
     name: config.name,
     description: config.description,
+    annotations: {readOnlyHint: false},
     inputSchema: {
       type: 'object',
       properties: {
