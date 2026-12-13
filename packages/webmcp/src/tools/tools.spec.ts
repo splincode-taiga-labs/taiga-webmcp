@@ -13,7 +13,7 @@ describe('WebMCP tools', () => {
     const tool = tuiWebMcpFilterTool({name: 'filter', description: 'Filter', setQuery});
 
     expect((await tool.execute({query: 'Ada'})).isError).toBeUndefined();
-    expect(setQuery).toHaveBeenCalledWith('Ada');
+    expect(setQuery).toHaveBeenCalledWith('Ada', undefined);
   });
 
   it('rejects non-string and excessive input before mutation', async () => {
@@ -49,7 +49,7 @@ describe('WebMCP tools', () => {
     expect((await tool.execute({id: '2'})).isError).toBe(true);
     values = [{id: '2', label: 'Grace'}];
     expect((await tool.execute({id: '2'})).content[0]?.text).toBe('Selected: Grace');
-    expect(select).toHaveBeenCalledExactlyOnceWith('2');
+    expect(select).toHaveBeenCalledExactlyOnceWith('2', undefined);
   });
 
   it('rejects empty or ambiguous single selections without mutation', async () => {
@@ -70,7 +70,7 @@ describe('WebMCP tools', () => {
     expect((await tool.execute({id: 'one'})).isError).toBe(true);
     expect(select).not.toHaveBeenCalled();
     expect((await tool.execute({id: 'two'})).isError).toBeUndefined();
-    expect(select).toHaveBeenCalledExactlyOnceWith('two');
+    expect(select).toHaveBeenCalledExactlyOnceWith('two', undefined);
   });
 
   it('selects several approved stable IDs atomically and preserves input order', async () => {
@@ -93,9 +93,9 @@ describe('WebMCP tools', () => {
       maxItems: 2,
     });
     expect((await tool.execute({ids: ['team-design', 'team-platform']})).isError).toBeUndefined();
-    expect(select).toHaveBeenCalledExactlyOnceWith(['team-design', 'team-platform']);
+    expect(select).toHaveBeenCalledExactlyOnceWith(['team-design', 'team-platform'], undefined);
     expect((await tool.execute({ids: []})).isError).toBeUndefined();
-    expect(select).toHaveBeenLastCalledWith([]);
+    expect(select).toHaveBeenLastCalledWith([], undefined);
   });
 
   it('rejects invalid multi-selections without mutation', async () => {
@@ -253,7 +253,7 @@ describe('WebMCP tools', () => {
     });
 
     expect((await tool.execute({column: 'name', direction: 'desc'})).isError).toBeUndefined();
-    expect(setSort).toHaveBeenCalledExactlyOnceWith({column: 'name', direction: 'desc'});
+    expect(setSort).toHaveBeenCalledExactlyOnceWith({column: 'name', direction: 'desc'}, undefined);
     expect((await tool.execute({column: 'salary', direction: 'asc'})).isError).toBe(true);
     expect((await tool.execute({column: 'name', direction: 'up'})).isError).toBe(true);
     expect((await tool.execute({column: null, direction: 'asc'})).isError).toBe(true);
@@ -277,7 +277,7 @@ describe('WebMCP tools', () => {
     });
 
     expect((await tool.execute({page: 2, size: 2})).isError).toBeUndefined();
-    expect(setPagination).toHaveBeenCalledExactlyOnceWith({page: 2, size: 2});
+    expect(setPagination).toHaveBeenCalledExactlyOnceWith({page: 2, size: 2}, undefined);
     expect((await tool.execute({page: -1, size: 2})).isError).toBe(true);
     expect((await tool.execute({page: 1.5, size: 2})).isError).toBe(true);
     expect((await tool.execute({page: 0, size: 3})).isError).toBe(true);

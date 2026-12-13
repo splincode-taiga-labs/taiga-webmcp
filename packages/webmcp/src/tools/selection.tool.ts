@@ -14,7 +14,7 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
       required: ['id'],
       additionalProperties: false,
     } as const,
-    execute: runTool((input: unknown) => {
+    execute: runTool((input, signal) => {
       if (!hasExactInputKeys(input, ['id'])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
@@ -32,8 +32,10 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
         return tuiWebMcpTextResult('Selection is not available', true);
       }
 
-      return resolveToolValue(config.select(option.id), () =>
-        tuiWebMcpTextResult('Selected: ' + option.label),
+      return resolveToolValue(
+        () => config.select(option.id, signal),
+        () => tuiWebMcpTextResult('Selected: ' + option.label),
+        signal,
       );
     }),
   };

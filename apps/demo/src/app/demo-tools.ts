@@ -13,10 +13,11 @@ import {DemoState} from './demo-state';
 export const FILTER_TOOL = tuiWebMcpFilterTool({
   name: 'filterDemoEmployees',
   description: 'Filter the visible employee list by name or team.',
-  setQuery: async (query) => {
+  setQuery: async (query, signal) => {
     const state = inject(DemoState);
 
     await Promise.resolve();
+    signal?.throwIfAborted();
     state.setQuery(query);
   },
 });

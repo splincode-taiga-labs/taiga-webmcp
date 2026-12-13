@@ -27,7 +27,7 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
       required: ['page', 'size'],
       additionalProperties: false,
     } as const,
-    execute: runTool((input: unknown) => {
+    execute: runTool((input, signal) => {
       if (!hasExactInputKeys(input, ['page', 'size'])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
@@ -57,8 +57,10 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
         return tuiWebMcpTextResult(`Page out of range (last page: ${lastPage})`, true);
       }
 
-      return resolveToolValue(config.setPagination({page, size}), () =>
-        tuiWebMcpTextResult(`Showing page ${page} (size ${size}; total ${total})`),
+      return resolveToolValue(
+        () => config.setPagination({page, size}, signal),
+        () => tuiWebMcpTextResult(`Showing page ${page} (size ${size}; total ${total})`),
+        signal,
       );
     }),
   };

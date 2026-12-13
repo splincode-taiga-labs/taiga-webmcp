@@ -20,31 +20,35 @@ export function tuiWebMcpReadTool(config: TuiWebMcpReadOptions) {
       properties: {},
       additionalProperties: false,
     } as const,
-    execute: runTool((input: unknown = {}) => {
+    execute: runTool((input = {}, signal) => {
       if (!hasExactInputKeys(input, [])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
 
-      return resolveToolValue(config.read(), (value) => {
-        try {
-          const text = JSON.stringify(value);
+      return resolveToolValue(
+        () => config.read(signal),
+        (value) => {
+          try {
+            const text = JSON.stringify(value);
 
-          if (text === undefined) {
+            if (text === undefined) {
+              return tuiWebMcpTextResult('Snapshot is not JSON serializable', true);
+            }
+
+            if (
+              maxBytes !== undefined &&
+              (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes)
+            ) {
+              return tuiWebMcpTextResult('Snapshot exceeds the configured byte limit', true);
+            }
+
+            return tuiWebMcpTextResult(text);
+          } catch {
             return tuiWebMcpTextResult('Snapshot is not JSON serializable', true);
           }
-
-          if (
-            maxBytes !== undefined &&
-            (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes)
-          ) {
-            return tuiWebMcpTextResult('Snapshot exceeds the configured byte limit', true);
-          }
-
-          return tuiWebMcpTextResult(text);
-        } catch {
-          return tuiWebMcpTextResult('Snapshot is not JSON serializable', true);
-        }
-      });
+        },
+        signal,
+      );
     }),
   };
 }

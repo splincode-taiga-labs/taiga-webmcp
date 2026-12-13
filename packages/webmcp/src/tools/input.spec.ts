@@ -99,6 +99,6 @@ describe('WebMCP runtime input shapes', () => {
 
     expect((await tool.execute({query: '🙂'})).isError).toBeUndefined();
     expect((await tool.execute({query: '🙂a'})).isError).toBe(true);
-    expect(setQuery).toHaveBeenCalledExactlyOnceWith('🙂');
+    expect(setQuery).toHaveBeenCalledExactlyOnceWith('🙂', undefined);
   });
 });
