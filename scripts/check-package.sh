@@ -48,7 +48,10 @@ export const appConfig: ApplicationConfig = {
       tuiWebMcpFilterTool({
         name: 'filter',
         description: 'Filter records.',
-        setQuery: (value) => query.set(value),
+        setQuery: (value, signal) => {
+          signal?.throwIfAborted();
+          query.set(value);
+        },
       }),
     ]),
   ],
@@ -92,5 +95,10 @@ const asyncFilter = tuiWebMcpFilterTool({
   },
 });
 assert.equal((await asyncFilter.execute({query: 'Grace'})).isError, undefined);
+assert.equal(query, 'Grace');
+
+const canceled = new AbortController();
+canceled.abort();
+assert.equal((await asyncFilter.execute({query: 'Ada'}, {signal: canceled.signal})).isError, true);
 assert.equal(query, 'Grace');
 EOF

@@ -18,7 +18,7 @@ describe('WebMCP callback completion', () => {
     expect(tool.execute({query: 'Ada'})).toEqual({
       content: [{type: 'text', text: 'Filter updated'}],
     });
-    expect(setQuery).toHaveBeenCalledExactlyOnceWith('Ada');
+    expect(setQuery).toHaveBeenCalledExactlyOnceWith('Ada', undefined);
   });
 
   it('waits for all mutation callbacks before reporting success', async () => {

@@ -27,7 +27,7 @@ export function tuiWebMcpSortTool(config: TuiWebMcpSortOptions) {
       required: ['column', 'direction'],
       additionalProperties: false,
     } as const,
-    execute: runTool((input: unknown) => {
+    execute: runTool((input, signal) => {
       if (!hasExactInputKeys(input, ['column', 'direction'])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
@@ -42,8 +42,10 @@ export function tuiWebMcpSortTool(config: TuiWebMcpSortOptions) {
         return tuiWebMcpTextResult('Invalid sort column or direction', true);
       }
 
-      return resolveToolValue(config.setSort({column, direction}), () =>
-        tuiWebMcpTextResult(`Sorted by ${column} (${direction})`),
+      return resolveToolValue(
+        () => config.setSort({column, direction}, signal),
+        () => tuiWebMcpTextResult(`Sorted by ${column} (${direction})`),
+        signal,
       );
     }),
   };

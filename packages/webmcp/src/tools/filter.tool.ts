@@ -23,7 +23,7 @@ export function tuiWebMcpFilterTool(config: TuiWebMcpFilterOptions) {
       required: ['query'],
       additionalProperties: false,
     } as const,
-    execute: runTool((input: unknown) => {
+    execute: runTool((input, signal) => {
       if (!hasExactInputKeys(input, ['query'])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
@@ -38,7 +38,11 @@ export function tuiWebMcpFilterTool(config: TuiWebMcpFilterOptions) {
         return tuiWebMcpTextResult('Invalid query', true);
       }
 
-      return resolveToolValue(config.setQuery(query), () => tuiWebMcpTextResult('Filter updated'));
+      return resolveToolValue(
+        () => config.setQuery(query, signal),
+        () => tuiWebMcpTextResult('Filter updated'),
+        signal,
+      );
     }),
   };
 }
