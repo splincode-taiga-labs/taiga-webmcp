@@ -1,4 +1,5 @@
 import {hasExactInputKeys} from './input';
+import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpSelectionOptions} from './types';
 
@@ -13,7 +14,7 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
       required: ['id'],
       additionalProperties: false,
     } as const,
-    execute: (input: unknown) => {
+    execute: runTool((input: unknown) => {
       if (!hasExactInputKeys(input, ['id'])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
@@ -31,8 +32,9 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
         return tuiWebMcpTextResult('Selection is not available', true);
       }
 
-      config.select(option.id);
-      return tuiWebMcpTextResult('Selected: ' + option.label);
-    },
+      return resolveToolValue(config.select(option.id), () =>
+        tuiWebMcpTextResult('Selected: ' + option.label),
+      );
+    }),
   };
 }

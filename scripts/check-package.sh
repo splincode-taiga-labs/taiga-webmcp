@@ -78,8 +78,19 @@ const read = tuiWebMcpReadTool({
   read: () => ({query}),
 });
 
-assert.equal(filter.execute({query: 'Ada'}).isError, undefined);
-assert.equal(read.execute().content[0].text, '{"query":"Ada"}');
-assert.equal(filter.execute({query: 42}).isError, true);
+assert.equal((await filter.execute({query: 'Ada'})).isError, undefined);
+assert.equal((await read.execute()).content[0].text, '{"query":"Ada"}');
+assert.equal((await filter.execute({query: 42})).isError, true);
 assert.equal(query, 'Ada');
+
+const asyncFilter = tuiWebMcpFilterTool({
+  name: 'asyncFilter',
+  description: 'Filter records asynchronously.',
+  setQuery: async (value) => {
+    await Promise.resolve();
+    query = value;
+  },
+});
+assert.equal((await asyncFilter.execute({query: 'Grace'})).isError, undefined);
+assert.equal(query, 'Grace');
 EOF

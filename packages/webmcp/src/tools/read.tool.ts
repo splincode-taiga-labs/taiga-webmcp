@@ -1,4 +1,5 @@
 import {hasExactInputKeys} from './input';
+import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpReadOptions} from './types';
 
@@ -19,31 +20,31 @@ export function tuiWebMcpReadTool(config: TuiWebMcpReadOptions) {
       properties: {},
       additionalProperties: false,
     } as const,
-    execute: (input: unknown = {}) => {
+    execute: runTool((input: unknown = {}) => {
       if (!hasExactInputKeys(input, [])) {
         return tuiWebMcpTextResult('Invalid tool arguments', true);
       }
 
-      const value = config.read();
+      return resolveToolValue(config.read(), (value) => {
+        try {
+          const text = JSON.stringify(value);
 
-      try {
-        const text = JSON.stringify(value);
+          if (text === undefined) {
+            return tuiWebMcpTextResult('Snapshot is not JSON serializable', true);
+          }
 
-        if (text === undefined) {
+          if (
+            maxBytes !== undefined &&
+            (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes)
+          ) {
+            return tuiWebMcpTextResult('Snapshot exceeds the configured byte limit', true);
+          }
+
+          return tuiWebMcpTextResult(text);
+        } catch {
           return tuiWebMcpTextResult('Snapshot is not JSON serializable', true);
         }
-
-        if (
-          maxBytes !== undefined &&
-          (text.length > maxBytes || new TextEncoder().encode(text).byteLength > maxBytes)
-        ) {
-          return tuiWebMcpTextResult('Snapshot exceeds the configured byte limit', true);
-        }
-
-        return tuiWebMcpTextResult(text);
-      } catch {
-        return tuiWebMcpTextResult('Snapshot is not JSON serializable', true);
-      }
-    },
+      });
+    }),
   };
 }

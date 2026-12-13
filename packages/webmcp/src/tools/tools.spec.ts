@@ -8,15 +8,15 @@ import {tuiWebMcpSelectionTool} from './selection.tool';
 import {tuiWebMcpMultiSelectionTool} from './multi-selection.tool';
 
 describe('WebMCP tools', () => {
-  it('updates the application filter state', () => {
+  it('updates the application filter state', async () => {
     const setQuery = vi.fn();
     const tool = tuiWebMcpFilterTool({name: 'filter', description: 'Filter', setQuery});
 
-    expect(tool.execute({query: 'Ada'}).isError).toBeUndefined();
+    expect((await tool.execute({query: 'Ada'})).isError).toBeUndefined();
     expect(setQuery).toHaveBeenCalledWith('Ada');
   });
 
-  it('rejects non-string and excessive input before mutation', () => {
+  it('rejects non-string and excessive input before mutation', async () => {
     const setQuery = vi.fn();
     const tool = tuiWebMcpFilterTool({
       name: 'filter',
@@ -25,8 +25,8 @@ describe('WebMCP tools', () => {
       setQuery,
     });
 
-    expect(tool.execute({query: 5}).isError).toBe(true);
-    expect(tool.execute({query: 'abcd'}).isError).toBe(true);
+    expect((await tool.execute({query: 5})).isError).toBe(true);
+    expect((await tool.execute({query: 'abcd'})).isError).toBe(true);
     expect(setQuery).not.toHaveBeenCalled();
   });
 
@@ -36,7 +36,7 @@ describe('WebMCP tools', () => {
     ).toThrow(RangeError);
   });
 
-  it('only selects an allowed stable ID and refreshes options each invocation', () => {
+  it('only selects an allowed stable ID and refreshes options each invocation', async () => {
     const select = vi.fn();
     let values = [{id: '1', label: 'Ada'}];
     const tool = tuiWebMcpSelectionTool({
@@ -46,13 +46,13 @@ describe('WebMCP tools', () => {
       select,
     });
 
-    expect(tool.execute({id: '2'}).isError).toBe(true);
+    expect((await tool.execute({id: '2'})).isError).toBe(true);
     values = [{id: '2', label: 'Grace'}];
-    expect(tool.execute({id: '2'}).content[0]?.text).toBe('Selected: Grace');
+    expect((await tool.execute({id: '2'})).content[0]?.text).toBe('Selected: Grace');
     expect(select).toHaveBeenCalledExactlyOnceWith('2');
   });
 
-  it('rejects empty or ambiguous single selections without mutation', () => {
+  it('rejects empty or ambiguous single selections without mutation', async () => {
     const select = vi.fn();
     const tool = tuiWebMcpSelectionTool({
       name: 'select',
@@ -66,14 +66,14 @@ describe('WebMCP tools', () => {
       select,
     });
 
-    expect(tool.execute({id: ''}).isError).toBe(true);
-    expect(tool.execute({id: 'one'}).isError).toBe(true);
+    expect((await tool.execute({id: ''})).isError).toBe(true);
+    expect((await tool.execute({id: 'one'})).isError).toBe(true);
     expect(select).not.toHaveBeenCalled();
-    expect(tool.execute({id: 'two'}).isError).toBeUndefined();
+    expect((await tool.execute({id: 'two'})).isError).toBeUndefined();
     expect(select).toHaveBeenCalledExactlyOnceWith('two');
   });
 
-  it('selects several approved stable IDs atomically and preserves input order', () => {
+  it('selects several approved stable IDs atomically and preserves input order', async () => {
     const select = vi.fn();
     const tool = tuiWebMcpMultiSelectionTool({
       name: 'selectTeams',
@@ -92,13 +92,13 @@ describe('WebMCP tools', () => {
       uniqueItems: true,
       maxItems: 2,
     });
-    expect(tool.execute({ids: ['team-design', 'team-platform']}).isError).toBeUndefined();
+    expect((await tool.execute({ids: ['team-design', 'team-platform']})).isError).toBeUndefined();
     expect(select).toHaveBeenCalledExactlyOnceWith(['team-design', 'team-platform']);
-    expect(tool.execute({ids: []}).isError).toBeUndefined();
+    expect((await tool.execute({ids: []})).isError).toBeUndefined();
     expect(select).toHaveBeenLastCalledWith([]);
   });
 
-  it('rejects malformed, duplicate, unauthorized and oversized selections without mutation', () => {
+  it('rejects invalid multi-selections without mutation', async () => {
     const select = vi.fn();
     const tool = tuiWebMcpMultiSelectionTool({
       name: 'selectTeams',
@@ -117,12 +117,12 @@ describe('WebMCP tools', () => {
       ['unknown'],
       ['team-platform', 'unknown'],
     ]) {
-      expect(tool.execute({ids}).isError).toBe(true);
+      expect((await tool.execute({ids})).isError).toBe(true);
     }
     expect(select).not.toHaveBeenCalled();
   });
 
-  it('never partially applies an allowed and a disallowed ID', () => {
+  it('never partially applies an allowed and a disallowed ID', async () => {
     const select = vi.fn();
     const tool = tuiWebMcpMultiSelectionTool({
       name: 'choose',
@@ -132,11 +132,11 @@ describe('WebMCP tools', () => {
       maxSelection: 2,
     });
 
-    expect(tool.execute({ids: ['one', 'unavailable']}).isError).toBe(true);
+    expect((await tool.execute({ids: ['one', 'unavailable']})).isError).toBe(true);
     expect(select).not.toHaveBeenCalled();
   });
 
-  it('checks fresh available options on every invocation', () => {
+  it('checks fresh available options on every invocation', async () => {
     const select = vi.fn();
     let options = [{id: 'one', label: 'One'}];
     const tool = tuiWebMcpMultiSelectionTool({
@@ -146,14 +146,14 @@ describe('WebMCP tools', () => {
       select,
     });
 
-    expect(tool.execute({ids: ['one']}).isError).toBeUndefined();
+    expect((await tool.execute({ids: ['one']})).isError).toBeUndefined();
     options = [{id: 'two', label: 'Two'}];
-    expect(tool.execute({ids: ['one']}).isError).toBe(true);
-    expect(tool.execute({ids: ['two']}).isError).toBeUndefined();
+    expect((await tool.execute({ids: ['one']})).isError).toBe(true);
+    expect((await tool.execute({ids: ['two']})).isError).toBeUndefined();
     expect(select).toHaveBeenCalledTimes(2);
   });
 
-  it('rejects ambiguous allowed options and invalid limits', () => {
+  it('rejects ambiguous allowed options and invalid limits', async () => {
     const select = vi.fn();
     const tool = tuiWebMcpMultiSelectionTool({
       name: 'choose',
@@ -164,7 +164,7 @@ describe('WebMCP tools', () => {
       ],
       select,
     });
-    expect(tool.execute({ids: ['one']}).isError).toBe(true);
+    expect((await tool.execute({ids: ['one']})).isError).toBe(true);
     expect(select).not.toHaveBeenCalled();
 
     for (const maxSelection of [-1, 0, 1.5, Number.POSITIVE_INFINITY]) {
@@ -180,35 +180,35 @@ describe('WebMCP tools', () => {
     }
   });
 
-  it('returns only an application-approved snapshot', () => {
+  it('returns only an application-approved snapshot', async () => {
     const read = vi.fn(() => ({count: 2}));
     const tool = tuiWebMcpReadTool({name: 'read', description: 'Read', read});
 
-    expect(tool.execute().content[0]?.text).toBe('{"count":2}');
+    expect((await tool.execute()).content[0]?.text).toBe('{"count":2}');
     expect(read).toHaveBeenCalledOnce();
   });
 
-  it('reports unserializable snapshots without exposing serialization errors', () => {
+  it('reports unserializable snapshots without exposing serialization errors', async () => {
     const circular: {self?: unknown} = {};
     circular.self = circular;
 
     for (const value of [undefined, 1n, circular]) {
       const tool = tuiWebMcpReadTool({name: 'read', description: 'Read', read: () => value});
 
-      expect(tool.execute()).toEqual({
+      expect(await tool.execute()).toEqual({
         content: [{type: 'text', text: 'Snapshot is not JSON serializable'}],
         isError: true,
       });
     }
   });
 
-  it('serializes an explicit null snapshot', () => {
+  it('serializes an explicit null snapshot', async () => {
     const tool = tuiWebMcpReadTool({name: 'read', description: 'Read', read: () => null});
 
-    expect(tool.execute()).toEqual({content: [{type: 'text', text: 'null'}]});
+    expect(await tool.execute()).toEqual({content: [{type: 'text', text: 'null'}]});
   });
 
-  it('allows snapshots at the UTF-8 byte limit', () => {
+  it('allows snapshots at the UTF-8 byte limit', async () => {
     const tool = tuiWebMcpReadTool({
       name: 'read',
       description: 'Read',
@@ -216,10 +216,10 @@ describe('WebMCP tools', () => {
       maxBytes: 6,
     });
 
-    expect(tool.execute()).toEqual({content: [{type: 'text', text: '"🙂"'}]});
+    expect(await tool.execute()).toEqual({content: [{type: 'text', text: '"🙂"'}]});
   });
 
-  it('rejects oversized snapshots without returning partial data', () => {
+  it('rejects oversized snapshots without returning partial data', async () => {
     const tool = tuiWebMcpReadTool({
       name: 'read',
       description: 'Read',
@@ -227,7 +227,7 @@ describe('WebMCP tools', () => {
       maxBytes: 5,
     });
 
-    expect(tool.execute()).toEqual({
+    expect(await tool.execute()).toEqual({
       content: [{type: 'text', text: 'Snapshot exceeds the configured byte limit'}],
       isError: true,
     });
@@ -243,7 +243,7 @@ describe('WebMCP tools', () => {
     }
   });
 
-  it('sorts only whitelisted columns in supported directions', () => {
+  it('sorts only whitelisted columns in supported directions', async () => {
     const setSort = vi.fn();
     const tool = tuiWebMcpSortTool({
       name: 'sort',
@@ -252,11 +252,11 @@ describe('WebMCP tools', () => {
       setSort,
     });
 
-    expect(tool.execute({column: 'name', direction: 'desc'}).isError).toBeUndefined();
+    expect((await tool.execute({column: 'name', direction: 'desc'})).isError).toBeUndefined();
     expect(setSort).toHaveBeenCalledExactlyOnceWith({column: 'name', direction: 'desc'});
-    expect(tool.execute({column: 'salary', direction: 'asc'}).isError).toBe(true);
-    expect(tool.execute({column: 'name', direction: 'up'}).isError).toBe(true);
-    expect(tool.execute({column: null, direction: 'asc'}).isError).toBe(true);
+    expect((await tool.execute({column: 'salary', direction: 'asc'})).isError).toBe(true);
+    expect((await tool.execute({column: 'name', direction: 'up'})).isError).toBe(true);
+    expect((await tool.execute({column: null, direction: 'asc'})).isError).toBe(true);
     expect(setSort).toHaveBeenCalledTimes(1);
   });
 
@@ -266,7 +266,7 @@ describe('WebMCP tools', () => {
     expect(() => tuiWebMcpSortTool({...config, columns: ['name', 'name']})).toThrow();
   });
 
-  it('navigates zero-based pages with allowed sizes', () => {
+  it('navigates zero-based pages with allowed sizes', async () => {
     const setPagination = vi.fn();
     const tool = tuiWebMcpPaginationTool({
       name: 'paginate',
@@ -276,17 +276,17 @@ describe('WebMCP tools', () => {
       setPagination,
     });
 
-    expect(tool.execute({page: 2, size: 2}).isError).toBeUndefined();
+    expect((await tool.execute({page: 2, size: 2})).isError).toBeUndefined();
     expect(setPagination).toHaveBeenCalledExactlyOnceWith({page: 2, size: 2});
-    expect(tool.execute({page: -1, size: 2}).isError).toBe(true);
-    expect(tool.execute({page: 1.5, size: 2}).isError).toBe(true);
-    expect(tool.execute({page: 0, size: 3}).isError).toBe(true);
-    expect(tool.execute({page: 3, size: 2}).isError).toBe(true);
-    expect(tool.execute({page: 1, size: NaN}).isError).toBe(true);
+    expect((await tool.execute({page: -1, size: 2})).isError).toBe(true);
+    expect((await tool.execute({page: 1.5, size: 2})).isError).toBe(true);
+    expect((await tool.execute({page: 0, size: 3})).isError).toBe(true);
+    expect((await tool.execute({page: 3, size: 2})).isError).toBe(true);
+    expect((await tool.execute({page: 1, size: NaN})).isError).toBe(true);
     expect(setPagination).toHaveBeenCalledTimes(1);
   });
 
-  it('uses fresh totals and permits page 0 of an empty result', () => {
+  it('uses fresh totals and permits page 0 of an empty result', async () => {
     let total = 0;
     const setPagination = vi.fn();
     const tool = tuiWebMcpPaginationTool({
@@ -297,12 +297,12 @@ describe('WebMCP tools', () => {
       setPagination,
     });
 
-    expect(tool.execute({page: 0, size: 2}).isError).toBeUndefined();
-    expect(tool.execute({page: 1, size: 2}).isError).toBe(true);
+    expect((await tool.execute({page: 0, size: 2})).isError).toBeUndefined();
+    expect((await tool.execute({page: 1, size: 2})).isError).toBe(true);
     total = 5;
-    expect(tool.execute({page: 2, size: 2}).isError).toBeUndefined();
+    expect((await tool.execute({page: 2, size: 2})).isError).toBeUndefined();
     total = -1;
-    expect(tool.execute({page: 0, size: 2}).isError).toBe(true);
+    expect((await tool.execute({page: 0, size: 2})).isError).toBe(true);
     expect(setPagination).toHaveBeenCalledTimes(2);
   });
 

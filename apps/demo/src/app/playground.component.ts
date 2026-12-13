@@ -23,36 +23,36 @@ export class WebMcpPlayground {
   protected readonly pageSizes = [2, 4];
   protected readonly result = signal('Run a tool to see its response.');
 
-  protected filter(): void {
-    const response = runInInjectionContext(this.injector, () =>
+  protected async filter(): Promise<void> {
+    const response = await runInInjectionContext(this.injector, () =>
       FILTER_TOOL.execute({query: this.filterInput()}),
     );
     this.result.set(response.content[0]?.text ?? '');
   }
 
-  protected select(): void {
-    const response = runInInjectionContext(this.injector, () =>
+  protected async select(): Promise<void> {
+    const response = await runInInjectionContext(this.injector, () =>
       SELECT_TOOL.execute({id: this.selectionInput()}),
     );
     this.result.set(response.content[0]?.text ?? '');
   }
 
-  protected sort(): void {
-    const response = runInInjectionContext(this.injector, () =>
+  protected async sort(): Promise<void> {
+    const response = await runInInjectionContext(this.injector, () =>
       SORT_TOOL.execute({column: this.sortColumn(), direction: this.sortDirection()}),
     );
     this.result.set(response.content[0]?.text ?? '');
   }
 
-  protected paginate(): void {
-    const response = runInInjectionContext(this.injector, () =>
+  protected async paginate(): Promise<void> {
+    const response = await runInInjectionContext(this.injector, () =>
       PAGINATION_TOOL.execute({page: this.pageInput(), size: this.sizeInput()}),
     );
     this.result.set(response.content[0]?.text ?? '');
   }
 
-  protected read(): void {
-    const response = runInInjectionContext(this.injector, () => READ_TOOL.execute());
+  protected async read(): Promise<void> {
+    const response = await runInInjectionContext(this.injector, () => READ_TOOL.execute());
     this.result.set(response.content[0]?.text ?? '');
   }
 }
