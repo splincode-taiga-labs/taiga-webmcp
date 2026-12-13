@@ -43,7 +43,9 @@ describe('WebMCP callback completion', () => {
         setPagination: mutate,
       }).execute({page: 0, size: 2}),
     ];
-    expect(results.every((result) => result instanceof Promise)).toBe(true);
+    if (!results.every((result) => result instanceof Promise)) {
+      throw new Error('Expected every asynchronous operation to return a promise');
+    }
 
     const completed = vi.fn();
     const all = Promise.all(results).then(completed);
