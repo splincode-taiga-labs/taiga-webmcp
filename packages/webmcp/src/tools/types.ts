@@ -31,6 +31,8 @@ export interface TuiWebMcpReadOptions {
   readonly description: string;
   /** Return a JSON-serializable snapshot of data the current user is authorized to access. */
   readonly read: () => unknown;
+  /** Optional maximum UTF-8 byte length of the serialized snapshot. */
+  readonly maxBytes?: number;
 }
 
 export type TuiWebMcpSortDirection = 'asc' | 'desc';

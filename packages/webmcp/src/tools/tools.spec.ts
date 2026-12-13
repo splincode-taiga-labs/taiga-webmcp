@@ -207,6 +207,41 @@ describe('WebMCP tools', () => {
     expect(tool.execute()).toEqual({content: [{type: 'text', text: 'null'}]});
   });
 
+  it('allows snapshots at the UTF-8 byte limit', () => {
+    const tool = tuiWebMcpReadTool({
+      name: 'read',
+      description: 'Read',
+      read: () => '🙂',
+      maxBytes: 6,
+    });
+
+    expect(tool.execute()).toEqual({content: [{type: 'text', text: '"🙂"'}]});
+  });
+
+  it('rejects oversized snapshots without returning partial data', () => {
+    const tool = tuiWebMcpReadTool({
+      name: 'read',
+      description: 'Read',
+      read: () => '🙂',
+      maxBytes: 5,
+    });
+
+    expect(tool.execute()).toEqual({
+      content: [{type: 'text', text: 'Snapshot exceeds the configured byte limit'}],
+      isError: true,
+    });
+  });
+
+  it('rejects invalid snapshot byte limits at registration', () => {
+    const config = {name: 'read', description: 'Read', read: () => null};
+
+    for (const maxBytes of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => tuiWebMcpReadTool({...config, maxBytes})).toThrow(
+        'maxBytes must be a positive safe integer',
+      );
+    }
+  });
+
   it('sorts only whitelisted columns in supported directions', () => {
     const setSort = vi.fn();
     const tool = tuiWebMcpSortTool({
