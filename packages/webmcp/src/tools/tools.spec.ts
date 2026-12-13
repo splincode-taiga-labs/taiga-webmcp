@@ -88,6 +88,7 @@ describe('WebMCP tools', () => {
 
     expect(tool.inputSchema.properties.ids).toMatchObject({
       type: 'array',
+      items: {type: 'string', minLength: 1},
       uniqueItems: true,
       maxItems: 2,
     });

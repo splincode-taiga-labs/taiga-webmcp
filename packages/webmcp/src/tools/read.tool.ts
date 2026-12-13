@@ -1,3 +1,4 @@
+import {hasExactInputKeys} from './input';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpReadOptions} from './types';
 
@@ -18,7 +19,11 @@ export function tuiWebMcpReadTool(config: TuiWebMcpReadOptions) {
       properties: {},
       additionalProperties: false,
     } as const,
-    execute: () => {
+    execute: (input: unknown = {}) => {
+      if (!hasExactInputKeys(input, [])) {
+        return tuiWebMcpTextResult('Invalid tool arguments', true);
+      }
+
       const value = config.read();
 
       try {

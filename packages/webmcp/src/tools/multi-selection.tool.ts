@@ -1,3 +1,4 @@
+import {hasExactInputKeys} from './input';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpMultiSelectionOptions} from './types';
 
@@ -20,7 +21,7 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
       properties: {
         ids: {
           type: 'array',
-          items: {type: 'string'},
+          items: {type: 'string', minLength: 1},
           uniqueItems: true,
           maxItems: maxSelection,
         },
@@ -28,7 +29,13 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
       required: ['ids'],
       additionalProperties: false,
     } as const,
-    execute: ({ids}: {ids: unknown}) => {
+    execute: (input: unknown) => {
+      if (!hasExactInputKeys(input, ['ids'])) {
+        return tuiWebMcpTextResult('Invalid tool arguments', true);
+      }
+
+      const {ids} = input;
+
       if (!Array.isArray(ids) || ids.length > maxSelection) {
         return tuiWebMcpTextResult('Invalid selection IDs', true);
       }
