@@ -87,6 +87,8 @@ For forms, Angular Signal Forms can already expose forms directly with `provideE
 
 - The WebMCP browser specification and Angular WebMCP APIs are **experimental**.
 - Runtime argument validation is essential even when an input schema is declared.
+- Helpers reject malformed argument objects, missing required fields and extra properties before calling application callbacks. Read tools accept an empty object or a direct call without arguments. Filter limits count Unicode code points, as in JSON Schema.
+- Validation failures do not call the mutation callback. Once a callback starts, the application owns its effects and errors; the library does not roll them back. Mutation callbacks currently have a synchronous contract.
 - Tools are not an authorization mechanism. Apply server-side access control.
 - Never expose sensitive component state or data automatically.
 - For consequential operations use an explicit user-confirmation flow.

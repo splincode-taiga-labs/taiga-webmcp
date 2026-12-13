@@ -38,4 +38,6 @@ This package requires Angular 22. Taiga UI is optional: the helpers do not impor
 
 Angular and browser WebMCP APIs are experimental. Tool registration is not an authorization mechanism.
 
+Helpers reject malformed input objects and unexpected properties before accessing application state. Validation failures do not invoke mutation callbacks. Read tools accept an empty object or a direct call without arguments. Mutation callbacks currently have a synchronous contract; the library does not roll back application side effects.
+
 Licensed under Apache-2.0. This is a community project, not an official Taiga UI release.

@@ -1,3 +1,4 @@
+import {hasExactInputKeys} from './input';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpPaginationOptions} from './types';
 
@@ -25,7 +26,13 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
       required: ['page', 'size'],
       additionalProperties: false,
     } as const,
-    execute: ({page, size}: {page: unknown; size: unknown}) => {
+    execute: (input: unknown) => {
+      if (!hasExactInputKeys(input, ['page', 'size'])) {
+        return tuiWebMcpTextResult('Invalid tool arguments', true);
+      }
+
+      const {page, size} = input;
+
       if (
         typeof page !== 'number' ||
         typeof size !== 'number' ||

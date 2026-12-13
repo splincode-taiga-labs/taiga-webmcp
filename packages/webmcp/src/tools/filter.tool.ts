@@ -1,3 +1,4 @@
+import {hasExactInputKeys} from './input';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpFilterOptions} from './types';
 
@@ -21,9 +22,18 @@ export function tuiWebMcpFilterTool(config: TuiWebMcpFilterOptions) {
       required: ['query'],
       additionalProperties: false,
     } as const,
-    execute: ({query}: {query: unknown}) => {
+    execute: (input: unknown) => {
+      if (!hasExactInputKeys(input, ['query'])) {
+        return tuiWebMcpTextResult('Invalid tool arguments', true);
+      }
+
+      const {query} = input;
+
       // JSON Schema alone is not a security boundary; validate at runtime.
-      if (typeof query !== 'string' || query.length > maxLength) {
+      if (
+        typeof query !== 'string' ||
+        (query.length > maxLength && [...query].length > maxLength)
+      ) {
         return tuiWebMcpTextResult('Invalid query', true);
       }
 
