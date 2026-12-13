@@ -21,10 +21,21 @@ jobs:
         run: |
           test -f dist/webmcp/README.md
           test -f dist/webmcp/LICENSE
-      - name: Verify the packed library in an isolated Angular consumer
-        run: bash scripts/check-package.sh
+      - name: Verify packed library with locked Angular
+        run: bash scripts/check-package.sh locked
+      - name: Verify packed library with minimum supported Angular
+        run: bash scripts/check-package.sh minimum
       - run: npm run build:demo
       - run: npx playwright install --only-shell chromium
+      - name: Record browser test environment
+        run: |
+          {
+            echo '### Browser test environment'
+            echo '~~~'
+            npm ls --depth=0 @angular/core @taiga-ui/core @playwright/test typescript
+            node -e "const {chromium} = require('@playwright/test'); (async () => { const browser = await chromium.launch(); try { console.log('Chromium ' + browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run test:e2e
       - name: Upload Playwright reports on failure
         if: failure()

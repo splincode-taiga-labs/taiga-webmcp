@@ -31,10 +31,11 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-This package requires Angular 22. Taiga UI is optional: the helpers do not import UI components. Native tool discovery requires a browser with WebMCP support.
+This package requires Angular 22.2 or newer within major 22 (`^22.2.0`). Taiga UI is optional: the helpers do not import UI components. Native tool discovery requires a browser with WebMCP support.
 
 - [Live demo and API](https://splincode-taiga-labs.github.io/taiga-webmcp/)
-- [Source, usage examples, and compatibility](https://github.com/splincode-taiga-labs/taiga-webmcp)
+- [Source and usage examples](https://github.com/splincode-taiga-labs/taiga-webmcp)
+- [Compatibility and release policy](https://github.com/splincode-taiga-labs/taiga-webmcp/blob/main/docs/compatibility.md)
 
 Angular and browser WebMCP APIs are experimental. Tool registration is not an authorization mechanism.
 

@@ -58,7 +58,9 @@ jobs:
         run: |
           test -f dist/webmcp/README.md
           test -f dist/webmcp/LICENSE
-      - name: Verify the packed library in an isolated Angular consumer
-        run: bash scripts/check-package.sh
+      - name: Verify packed library with locked Angular
+        run: bash scripts/check-package.sh locked
+      - name: Verify packed library with minimum supported Angular
+        run: bash scripts/check-package.sh minimum
       - name: Publish with npm Trusted Publishing (OIDC)
         run: npm publish ./dist/webmcp --access public --tag "$DIST_TAG" --provenance

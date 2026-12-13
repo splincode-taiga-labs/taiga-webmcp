@@ -6,15 +6,28 @@ cd "$(dirname "$0")/.."
 consumer="$(mktemp -d)"
 trap 'rm -rf "$consumer"' EXIT
 
-angular="$(node -p "require('./package.json').dependencies['@angular/core']")"
-typescript="$(node -p "require('./package.json').devDependencies.typescript")"
-rxjs="$(node -p "require('./package.json').dependencies.rxjs")"
-tslib="$(node -p "require('./package.json').dependencies.tslib")"
+case "${1:-locked}" in
+  locked)
+    angular="$(node -p "require('./package-lock.json').packages['node_modules/@angular/core'].version")"
+    ;;
+  minimum)
+    angular="$(node -e 'const range = require("./packages/webmcp/package.json").peerDependencies["@angular/core"]; if (!/^\^\d+\.\d+\.\d+$/.test(range)) throw new Error("Expected an explicit caret peer range"); console.log(range.slice(1));')"
+    ;;
+  *)
+    echo "Usage: $0 [locked|minimum]" >&2
+    exit 2
+    ;;
+esac
+typescript="$(node -p "require('./package-lock.json').packages['node_modules/typescript'].version")"
+rxjs="$(node -p "require('./package-lock.json').packages['node_modules/rxjs'].version")"
+tslib="$(node -p "require('./package-lock.json').packages['node_modules/tslib'].version")"
+
+echo "Checking packed library with Angular $angular, TypeScript $typescript"
 
 npm pack --pack-destination "$consumer" ./dist/webmcp
 cd "$consumer"
 npm init -y >/dev/null
-npm install --no-audit --no-fund ./*.tgz \
+npm install --strict-peer-deps --no-audit --no-fund ./*.tgz \
   "@angular/core@$angular" "@angular/compiler@$angular" \
   "@angular/compiler-cli@$angular" "typescript@$typescript" "rxjs@$rxjs" "tslib@$tslib"
 
@@ -64,6 +77,7 @@ export class App {
 EOF
 
 ./node_modules/.bin/ngc -p tsconfig.json
+npm ls --depth=0
 
 node --input-type=module <<'EOF'
 import assert from 'node:assert/strict';

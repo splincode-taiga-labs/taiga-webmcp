@@ -4,9 +4,12 @@ test.use({launchOptions: {args: ['--disable-features=WebMCP']}});
 
 test('the application and manual tools still work', async ({page}) => {
   await page.goto('/#/table-tools');
-  expect(await page.evaluate(() => typeof Reflect.get(navigator, 'modelContext'))).toBe(
-    'undefined',
-  );
+  expect(
+    await page.evaluate(() => [
+      typeof Reflect.get(document, 'modelContext'),
+      typeof Reflect.get(navigator, 'modelContext'),
+    ]),
+  ).toEqual(['undefined', 'undefined']);
 
   const input = page.getByPlaceholder('Search by name or team');
   await input.fill('Grace');
