@@ -103,6 +103,10 @@ For forms, Angular Signal Forms can already expose forms directly with `provideE
 
 Direct callers should use `await tool.execute(args)` for both synchronous and asynchronous callbacks. Existing synchronous callbacks still return their result synchronously at runtime; the TypeScript return type now also permits a promise. Read callbacks may resolve a snapshot asynchronously. Selection options and pagination totals must remain synchronous. Callback failures produce a generic error result without exposing exception messages. Angular's `inject()` must run before the first `await`; capture dependencies synchronously. Angular passes a per-invocation `WebMcpClient.signal` to each tool; in Angular 22.2.3 it also aborts when the associated injector is destroyed. Mutation callbacks receive the signal as an optional second argument, and read callbacks as an optional first argument. Direct callers may supply `{signal}` as the second argument to `execute`; without a client the callback receives `undefined`. Already-aborted calls do not access application state. If a callback settles after cancellation, the helper reports a cancellation error rather than success or a snapshot. Callbacks must cooperate with cancellation (for example pass the signal to `fetch` or check `signal?.throwIfAborted()` before committing state). Cancellation does not forcibly interrupt a promise, roll back effects, or serialize concurrent calls; application code owns ordering, resource cleanup and authorization.
 
+## Compatibility
+
+The next release requires Angular `^22.2.0`. See the [compatibility policy](docs/compatibility.md) for the minimum and locked-version package checks, browser test scope, and upgrade guidance.
+
 ## Releases
 
 Publish a GitHub Release from `main` using a tag such as `v0.1.0`. The [publish workflow](.github/workflows/publish.yml) uses the tag as the library version, runs unit tests, builds and checks the npm package in an isolated Angular consumer, then publishes `dist/webmcp` via npm Trusted Publishing (OIDC). Stable versions use the `latest` dist-tag; prereleases such as `v0.2.0-beta.1` use `next`.

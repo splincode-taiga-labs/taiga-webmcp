@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "sideEffects": false,
   "peerDependencies": {
-    "@angular/core": "^22.0.0"
+    "@angular/core": "^22.2.0"
   },
   "publishConfig": {
     "access": "public"
