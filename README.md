@@ -95,9 +95,11 @@ For forms, Angular Signal Forms can already expose forms directly with `provideE
 - Runtime argument validation is essential even when an input schema is declared.
 - Helpers reject malformed argument objects, missing required fields and extra properties before calling application callbacks. Read tools accept an empty object or a direct call without arguments. Filter limits count Unicode code points, as in JSON Schema.
 - Validation failures do not call the mutation callback. Once a callback starts, the application owns its effects and errors; the library does not roll them back. Mutation callbacks may return a promise; success is reported only after it resolves.
-- Tools are not an authorization mechanism. Apply server-side access control.
+- Tools are not an authorization mechanism. Apply server-side access control on every request.
+- Read tools declare `readOnlyHint: true`; mutation helpers declare `readOnlyHint: false`. Read snapshots and selection labels may contain untrusted application data and declare `untrustedContentHint: true`. These annotations inform clients, not permissions.
 - Never expose sensitive component state or data automatically.
 - For consequential operations use an explicit user-confirmation flow.
+- See the [security guide](docs/security.md) for projections, permission changes and confirmation.
 - Angular Signal Forms already support implicit WebMCP tools; use the native Angular integration rather than duplicating form serialization.
 - Publishing to the `@taiga-ui-labs` npm scope requires the corresponding npm organization permissions.
 

@@ -14,7 +14,7 @@ export function tuiWebMcpReadTool(config: TuiWebMcpReadOptions) {
   return {
     name: config.name,
     description: config.description,
-    annotations: {readOnlyHint: true},
+    annotations: {readOnlyHint: true, untrustedContentHint: true},
     inputSchema: {
       type: 'object',
       properties: {},

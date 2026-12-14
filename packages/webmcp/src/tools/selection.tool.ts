@@ -8,6 +8,7 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
   return {
     name: config.name,
     description: config.description,
+    annotations: {readOnlyHint: false, untrustedContentHint: true},
     inputSchema: {
       type: 'object',
       properties: {id: {type: 'string', minLength: 1}},

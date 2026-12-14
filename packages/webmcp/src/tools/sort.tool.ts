@@ -18,6 +18,7 @@ export function tuiWebMcpSortTool(config: TuiWebMcpSortOptions) {
   return {
     name: config.name,
     description: config.description,
+    annotations: {readOnlyHint: false},
     inputSchema: {
       type: 'object',
       properties: {
