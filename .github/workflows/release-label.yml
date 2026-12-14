@@ -3,7 +3,7 @@ name: Label release changes
 on:
   pull_request_target:
     branches: [main]
-    types: [opened, reopened, edited, closed]
+    types: [closed]
 
 permissions:
   pull-requests: write
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   label:
-    if: github.event.action != 'closed' || github.event.pull_request.merged
+    if: github.event.pull_request.merged
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -28,34 +28,29 @@ jobs:
         run: |
           set -euo pipefail
 
-          pr="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,labels)"
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
           if jq -e 'any(.labels[]; .name | IN("enhancement", "feature", "bug", "fix", "performance", "perf", "documentation", "docs", "dependencies", "deps"))' <<< "$pr" >/dev/null; then
             exit 0
           fi
 
           title="$(jq -r '.title' <<< "$pr")"
-          if [[ "$title" =~ ^(build|chore)\(deps[^)]*\)!?: ]]; then
-            label=dependencies
-            color=0366d6
-          elif [[ "$title" =~ ^feat(\([^)]*\))?!?: ]]; then
-            label=enhancement
-            color=a2eeef
-          elif [[ "$title" =~ ^fix(\([^)]*\))?!?: ]]; then
-            label=bug
-            color=d73a4a
-          elif [[ "$title" =~ ^perf(\([^)]*\))?!?: ]]; then
-            label=performance
-            color=fbca04
-          elif [[ "$title" =~ ^docs(\([^)]*\))?!?: ]]; then
-            label=documentation
-            color=0075ca
-          else
+          pattern='^([a-z]+)(\(([^)]*)\))?!?:'
+          if [[ ! "$title" =~ $pattern ]]; then
             exit 0
           fi
+
+          case "${BASH_REMATCH[1]}:${BASH_REMATCH[3]}" in
+            deps:*|*:deps|*:deps-*) label=dependencies; color=0366d6 ;;
+            feat:*) label=enhancement; color=a2eeef ;;
+            fix:*) label=bug; color=d73a4a ;;
+            perf:*) label=performance; color=fbca04 ;;
+            docs:*) label=documentation; color=0075ca ;;
+            *) exit 0 ;;
+          esac
 
           if ! gh api "repos/$GITHUB_REPOSITORY/labels/$label" >/dev/null 2>&1; then
             # A concurrent PR may have created the same label.
             gh label create "$label" --repo "$GITHUB_REPOSITORY" --color "$color" ||
               gh api "repos/$GITHUB_REPOSITORY/labels/$label" >/dev/null
           fi
-          gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "$label"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" -f "labels[]=$label" >/dev/null
