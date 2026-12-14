@@ -3,16 +3,124 @@ name: Publish to npm
 on:
   release:
     types: [published]
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the candidate (unchecked = plan only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: npm-publish-${{ github.event.release.tag_name }}
+  group: npm-publish
   cancel-in-progress: false
 
 jobs:
+  plan:
+    name: Select release candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tag: ${{ steps.candidate.outputs.tag }}
+      ref: ${{ steps.candidate.outputs.ref }}
+      automatic: ${{ steps.candidate.outputs.automatic }}
+      previous_tag: ${{ steps.candidate.outputs.previous_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name != 'release'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        if: github.event_name != 'release'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Select and validate the candidate
+        id: candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            echo "tag=$MANUAL_TAG" >> "$GITHUB_OUTPUT"
+            echo "ref=refs/tags/$MANUAL_TAG" >> "$GITHUB_OUTPUT"
+            echo 'automatic=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo 'Automatic releases only run on main.' >&2
+            exit 1
+          fi
+
+          previous_tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          [[ "$previous_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor "$previous_tag" HEAD
+          if [[ "$(git rev-parse "$previous_tag^{commit}")" == "$GITHUB_SHA" ]]; then
+            echo 'No commits since the last stable release.'
+            exit 0
+          fi
+
+          # Require the latest push CI run for the exact candidate, not merely a green branch.
+          conclusion="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f branch=main -f event=push -f head_sha="$GITHUB_SHA" -f per_page=1 \
+            --jq '.workflow_runs[0].conclusion // ""')"
+          if [[ "$conclusion" != success ]]; then
+            echo "Skipping: main CI for $GITHUB_SHA has not succeeded ($conclusion)."
+            exit 0
+          fi
+
+          package='@taiga-ui-labs/webmcp'
+          published="$(npm view "$package@latest" version --registry=https://registry.npmjs.org/)"
+          if [[ "v$published" != "$previous_tag" ]]; then
+            echo 'GitHub and npm latest versions differ; reconcile the previous release before continuing.' >&2
+            exit 1
+          fi
+          # Honor a committed stable version bump; otherwise increment the last release patch.
+          version="$(node --input-type=commonjs - "$published" <<'NODE'
+          const previous = process.argv[2].split('.').map(Number);
+          const current = require('./packages/webmcp/package.json').version;
+          if (!/^\d+\.\d+\.\d+$/.test(current)) {
+            throw new Error('Automatic stable releases require a stable source version');
+          }
+          const candidate = current.split('.').map(Number);
+          const delta = candidate.map((part, index) => part - previous[index]).find(Boolean);
+          if (delta > 0) {
+            console.log(current);
+          } else {
+            previous[2]++;
+            console.log(previous.join('.'));
+          }
+          NODE
+          )"
+          tag="v$version"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "Tag $tag already exists; reconcile before continuing." >&2
+            exit 1
+          fi
+          versions="$(npm view "$package" versions --json --registry=https://registry.npmjs.org/)"
+          if node -e 'const versions = [].concat(JSON.parse(process.argv[1])); process.exit(versions.includes(process.argv[2]) ? 0 : 1)' "$versions" "$version"; then
+            echo "npm version $version already exists; reconcile before continuing." >&2
+            exit 1
+          fi
+          echo "Selected $tag at $GITHUB_SHA"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo 'automatic=true' >> "$GITHUB_OUTPUT"
+          echo "previous_tag=$previous_tag" >> "$GITHUB_OUTPUT"
+
   publish:
+    needs: plan
+    if: needs.plan.outputs.tag != '' && (github.event_name != 'workflow_dispatch' || inputs.publish)
     name: Publish release to npm
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -22,11 +130,11 @@ jobs:
       id-token: write
     env:
       NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
-      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      RELEASE_TAG: ${{ needs.plan.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ needs.plan.outputs.ref }}
           fetch-depth: 0
       - name: Validate the release tag and commit
         shell: bash
@@ -62,3 +170,26 @@ jobs:
         run: bash scripts/check-package.sh
       - name: Publish with npm Trusted Publishing (OIDC)
         run: npm publish ./dist/webmcp --access public --tag "$DIST_TAG" --provenance
+
+  release:
+    name: Create GitHub release after npm publication
+    needs: [plan, publish]
+    if: needs.plan.outputs.automatic == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+      TARGET_SHA: ${{ needs.plan.outputs.ref }}
+      PREVIOUS_TAG: ${{ needs.plan.outputs.previous_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
+      - name: Tag the published commit and generate release notes
+        shell: bash
+        run: |
+          git push origin "$TARGET_SHA:refs/tags/$RELEASE_TAG"
+          gh release create "$RELEASE_TAG" --verify-tag --generate-notes --notes-start-tag "$PREVIOUS_TAG"
