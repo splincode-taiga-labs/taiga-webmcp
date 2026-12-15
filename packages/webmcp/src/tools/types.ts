@@ -9,6 +9,7 @@ export interface TuiWebMcpFilterOptions {
   readonly description: string;
   /** Update the same UI state; honor the execution signal when doing asynchronous work. */
   readonly setQuery: (query: string, signal?: AbortSignal) => void | PromiseLike<void>;
+  /** Maximum Unicode code points in the filter query (120 by default). */
   readonly maxLength?: number;
 }
 
