@@ -30,6 +30,21 @@ describe('WebMCP tools', () => {
     expect(setQuery).not.toHaveBeenCalled();
   });
 
+  it('counts Unicode code points and preserves filter text at the limit', async () => {
+    const setQuery = vi.fn();
+    const tool = tuiWebMcpFilterTool({
+      name: 'filter',
+      description: 'Filter',
+      maxLength: 3,
+      setQuery,
+    });
+
+    expect((await tool.execute({query: '😀🚀🌱'})).isError).toBeUndefined();
+    expect((await tool.execute({query: '😀abc'})).isError).toBe(true);
+    expect((await tool.execute({query: '😀'.repeat(1000)})).isError).toBe(true);
+    expect(setQuery).toHaveBeenCalledExactlyOnceWith('😀🚀🌱', undefined);
+  });
+
   it('rejects invalid maxLength options', () => {
     expect(() =>
       tuiWebMcpFilterTool({name: 'x', description: 'x', maxLength: 0, setQuery: vi.fn()}),

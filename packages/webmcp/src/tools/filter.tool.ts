@@ -3,6 +3,27 @@ import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpFilterOptions} from './types';
 
+// JSON Schema counts Unicode code points, not UTF-16 code units.
+function exceedsMaxLength(query: string, maxLength: number): boolean {
+  if (query.length <= maxLength) {
+    return false;
+  }
+
+  if (query.length > 2 * maxLength) {
+    return true;
+  }
+
+  const codePoints = query[Symbol.iterator]();
+
+  for (let length = 0; length <= maxLength; length++) {
+    if (codePoints.next().done) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 /**
  * Exposes a semantic search/filter operation, never an artificial DOM click.
  * Pass the returned descriptor to Angular's provideExperimentalWebMcpTools.
@@ -32,10 +53,7 @@ export function tuiWebMcpFilterTool(config: TuiWebMcpFilterOptions) {
       const {query} = input;
 
       // JSON Schema alone is not a security boundary; validate at runtime.
-      if (
-        typeof query !== 'string' ||
-        (query.length > maxLength && [...query].length > maxLength)
-      ) {
+      if (typeof query !== 'string' || exceedsMaxLength(query, maxLength)) {
         return tuiWebMcpTextResult('Invalid query', true);
       }
 
