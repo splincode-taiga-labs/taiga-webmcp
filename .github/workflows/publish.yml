@@ -126,7 +126,7 @@ jobs:
       issues: write
     uses: ./.github/workflows/release-label.yml
     with:
-      base: ${{ needs.plan.outputs.previous_tag }}
+      base: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish) && needs.plan.outputs.previous_tag || '' }}
       head: ${{ needs.plan.outputs.ref }}
 
   publish:
