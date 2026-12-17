@@ -198,13 +198,16 @@ test('profile the current table snapshot without changing the native read tool r
   const button = page.getByRole('button', {name: 'Profile table snapshot'});
   const result = page.locator('.demo-result');
 
-  await button.click();
-  const snapshot = await result.innerText();
-  expect(read).toMatchObject({content: [{type: 'text', text: snapshot}]});
-  expect(JSON.parse(snapshot)).toMatchObject({
+  const snapshot = JSON.stringify({
     query: 'Grace',
+    sort: {column: 'name', direction: 'asc'},
+    pagination: {page: 0, size: 2, total: 1},
     employees: [{id: 'emp-102', name: 'Grace Hopper', team: 'Platform'}],
   });
+  expect(read).toMatchObject({content: [{type: 'text', text: snapshot}]});
+
+  await button.click();
+  await expect(result).toHaveText(snapshot);
 
   const measurements = await collect();
   expect(measurements.map(({name}) => name)).toEqual([
@@ -225,6 +228,7 @@ test('profile the current table snapshot without changing the native read tool r
   expect(serializeMeasure.startTime).toBeCloseTo(readMeasure.startTime + readMeasure.duration, 5);
 
   await button.click();
+  await expect.poll(collect).not.toEqual(measurements);
   expect(await collect()).toHaveLength(2);
   await expect(result).toHaveText(snapshot);
   expect(await page.webmcp.callTool('readDemoEmployees', {})).toEqual(read);
