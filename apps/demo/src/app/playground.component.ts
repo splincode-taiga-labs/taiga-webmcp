@@ -5,6 +5,7 @@ import {TuiButton, TuiInput} from '@taiga-ui/core';
 
 import {DemoState} from './demo-state';
 import {FILTER_TOOL, PAGINATION_TOOL, READ_TOOL, SELECT_TOOL, SORT_TOOL} from './demo-tools';
+import {profileEmployeeSnapshot} from './table-profiling';
 
 @Component({
   selector: 'app-webmcp-playground',
@@ -49,6 +50,10 @@ export class WebMcpPlayground {
       PAGINATION_TOOL.execute({page: this.pageInput(), size: this.sizeInput()}),
     );
     this.result.set(response.content[0]?.text ?? '');
+  }
+
+  protected profile(): void {
+    this.result.set(profileEmployeeSnapshot(this.state));
   }
 
   protected async read(): Promise<void> {

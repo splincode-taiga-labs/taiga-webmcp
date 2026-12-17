@@ -171,3 +171,65 @@ test('invalid Signal Forms submissions preserve the saved draft', async ({page})
   await expect(result).toContainText('ada@example.com');
   await expect(result).not.toContainText('grace@example.com');
 });
+
+test('profile the current table snapshot without changing the native read tool response', async ({
+  page,
+}) => {
+  await page.goto('/#/table-tools');
+  await expect.poll(async () => (await page.webmcp.tools()).length).toBeGreaterThanOrEqual(5);
+
+  await page.webmcp.callTool('filterDemoEmployees', {query: 'Grace'});
+  const read: unknown = await page.webmcp.callTool('readDemoEmployees', {});
+  const collect = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('measure')
+        .filter(({name}) => name.startsWith('WebMCP: '))
+        .map((entry) => ({
+          name: entry.name,
+          startTime: entry.startTime,
+          duration: entry.duration,
+          detail: (entry as PerformanceMeasure).detail as unknown,
+        })),
+    );
+
+  expect(await collect()).toEqual([]);
+
+  const button = page.getByRole('button', {name: 'Profile table snapshot'});
+  const result = page.locator('.demo-result');
+
+  const snapshot = JSON.stringify({
+    query: 'Grace',
+    sort: {column: 'name', direction: 'asc'},
+    pagination: {page: 0, size: 2, total: 1},
+    employees: [{id: 'emp-102', name: 'Grace Hopper', team: 'Platform'}],
+  });
+  expect(read).toMatchObject({content: [{type: 'text', text: snapshot}]});
+
+  await button.click();
+  await expect(result).toHaveText(snapshot);
+
+  const measurements = await collect();
+  expect(measurements.map(({name}) => name)).toEqual([
+    'WebMCP: read employees',
+    'WebMCP: serialize employees',
+  ]);
+  const [readMeasure, serializeMeasure] = measurements;
+  for (const entry of measurements) {
+    expect(entry.duration).toBeGreaterThanOrEqual(0);
+    expect(entry.detail).toEqual({
+      devtools: {
+        dataType: 'track-entry',
+        trackGroup: 'Taiga WebMCP',
+        track: 'Employee snapshot',
+      },
+    });
+  }
+  expect(serializeMeasure.startTime).toBeCloseTo(readMeasure.startTime + readMeasure.duration, 5);
+
+  await button.click();
+  await expect.poll(collect).not.toEqual(measurements);
+  expect(await collect()).toHaveLength(2);
+  await expect(result).toHaveText(snapshot);
+  expect(await page.webmcp.callTool('readDemoEmployees', {})).toEqual(read);
+});
