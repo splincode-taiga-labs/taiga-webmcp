@@ -275,6 +275,21 @@ describe('WebMCP tools', () => {
     expect(setSort).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps configured sort columns when presentation trims the schema enum', async () => {
+    const setSort = vi.fn();
+    const tool = tuiWebMcpSortTool({
+      name: 'sort',
+      description: 'Sort employees',
+      columns: ['name', 'team'],
+      setSort,
+    });
+
+    tool.inputSchema.properties.column.enum.pop();
+
+    await tool.execute({column: 'team', direction: 'asc'});
+    expect(setSort).toHaveBeenCalledExactlyOnceWith({column: 'team', direction: 'asc'}, undefined);
+  });
+
   it('rejects empty or ambiguous sorting allowlists', () => {
     const config = {name: 'sort', description: 'Sort', setSort: vi.fn()};
     expect(() => tuiWebMcpSortTool({...config, columns: []})).toThrow();
@@ -299,6 +314,22 @@ describe('WebMCP tools', () => {
     expect((await tool.execute({page: 3, size: 2})).isError).toBe(true);
     expect((await tool.execute({page: 1, size: NaN})).isError).toBe(true);
     expect(setPagination).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps configured page sizes when presentation trims the schema enum', async () => {
+    const setPagination = vi.fn();
+    const tool = tuiWebMcpPaginationTool({
+      name: 'paginate',
+      description: 'Change page',
+      pageSizes: [2, 4],
+      getTotal: () => 5,
+      setPagination,
+    });
+
+    tool.inputSchema.properties.size.enum.pop();
+
+    await tool.execute({page: 0, size: 4});
+    expect(setPagination).toHaveBeenCalledExactlyOnceWith({page: 0, size: 4}, undefined);
   });
 
   it('uses fresh totals and permits page 0 of an empty result', async () => {

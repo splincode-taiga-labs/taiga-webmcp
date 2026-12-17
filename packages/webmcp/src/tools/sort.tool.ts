@@ -22,7 +22,7 @@ export function tuiWebMcpSortTool(config: TuiWebMcpSortOptions) {
     inputSchema: {
       type: 'object',
       properties: {
-        column: {type: 'string', enum: columns},
+        column: {type: 'string', enum: columns.slice()},
         direction: {type: 'string', enum: ['asc', 'desc']},
       },
       required: ['column', 'direction'],

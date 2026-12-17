@@ -23,7 +23,7 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
       type: 'object',
       properties: {
         page: {type: 'integer', minimum: 0},
-        size: {type: 'integer', enum: pageSizes},
+        size: {type: 'integer', enum: pageSizes.slice()},
       },
       required: ['page', 'size'],
       additionalProperties: false,
