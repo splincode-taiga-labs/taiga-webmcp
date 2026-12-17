@@ -148,7 +148,15 @@
       <button tuiButton size="m" appearance="outline" type="button" (click)="read()">
         Read current table state
       </button>
-      <div class="demo-muted">Last tool response</div>
+      <button tuiButton size="m" appearance="outline" type="button" (click)="profile()">
+        Profile table snapshot
+      </button>
+      <p class="demo-muted">
+        Record in Chrome DevTools Performance with custom tracks enabled, then profile the snapshot
+        to see reading and JSON serialization on the Taiga WebMCP track. This measures local work,
+        not an agent round trip.
+      </p>
+      <div class="demo-muted">Last response</div>
       <pre class="demo-result" aria-live="polite">{{ result() }}</pre>
     </div>
   </section>

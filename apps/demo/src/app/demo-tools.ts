@@ -47,18 +47,19 @@ export const PAGINATION_TOOL = tuiWebMcpPaginationTool({
   setPagination: (pagination) => inject(DemoState).setPagination(pagination),
 });
 
+export function readEmployeeSnapshot(state: DemoState) {
+  return {
+    query: state.query(),
+    sort: {column: state.sortColumn(), direction: state.sortDirection()},
+    pagination: {page: state.page(), size: state.size(), total: state.filteredEmployees().length},
+    employees: state.visibleEmployees().map(({id, name, team}) => ({id, name, team})),
+  };
+}
+
 export const READ_TOOL = tuiWebMcpReadTool({
   name: 'readDemoEmployees',
   description: 'Read the current sort, page and visible employees (not private data).',
-  read: () => {
-    const state = inject(DemoState);
-    return {
-      query: state.query(),
-      sort: {column: state.sortColumn(), direction: state.sortDirection()},
-      pagination: {page: state.page(), size: state.size(), total: state.filteredEmployees().length},
-      employees: state.visibleEmployees().map(({id, name, team}) => ({id, name, team})),
-    };
-  },
+  read: () => readEmployeeSnapshot(inject(DemoState)),
 });
 
 export const MULTI_SELECTION_TOOL = tuiWebMcpMultiSelectionTool({
