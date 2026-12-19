@@ -65,6 +65,37 @@ test('sort and paginate via WebMCP update the same visible Taiga UI table', asyn
   await expect(page.getByText('Selected: Ada Lovelace')).toBeVisible();
 });
 
+test('pagination rejects a stale page after filtering in the Taiga UI table', async ({page}) => {
+  await page.goto('/#/table-tools');
+  await expect
+    .poll(async () => (await page.webmcp.tools()).map(({name}) => name))
+    .toContain('paginateDemoEmployees');
+
+  const args = {page: 1, size: 2};
+  const accepted: unknown = await page.webmcp.callTool('paginateDemoEmployees', args);
+  expect(accepted).toMatchObject({
+    content: [{type: 'text', text: 'Showing page 1 (size 2; total 4)'}],
+  });
+  const employee = page.getByRole('cell', {name: 'Grace Hopper'});
+  await expect(employee).toBeVisible();
+
+  await page.getByPlaceholder('Search by name or team').fill('Grace');
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(2);
+  const snapshot: unknown = await page.webmcp.callTool('readDemoEmployees', {});
+  expect(snapshot).toMatchObject({
+    content: [{type: 'text', text: expect.stringContaining('"page":0,"size":2,"total":1')}],
+  });
+
+  // The same schema-valid request must now be rejected against the live total.
+  const rejected: unknown = await page.webmcp.callTool('paginateDemoEmployees', args);
+  expect(rejected).toMatchObject({
+    content: [{type: 'text', text: 'Page out of range (last page: 0)'}],
+    isError: true,
+  });
+  expect(await page.webmcp.callTool('readDemoEmployees', {})).toEqual(snapshot);
+  await expect(employee).toBeVisible();
+});
+
 test('the browser API rejects invalid arguments without mutating UI state', async ({page}) => {
   await page.goto('/#/table-tools');
   await expect.poll(async () => (await page.webmcp.tools()).length).toBeGreaterThanOrEqual(5);

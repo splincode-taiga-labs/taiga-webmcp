@@ -87,6 +87,8 @@ Add `experimentalWebMcpTool` and a `submission.action` to a Signal Form. Only on
 
 The interactive `@taiga-ui/addon-doc` playground uses actual `TuiTable` and `TuiTablePagination` from `@taiga-ui/addon-table`. Search, sorting, selection and pagination act on the **same Angular signals**, whether invoked from the UI or an AI agent. Names and page sizes are explicitly allowlisted, and pagination is bounded by the live filtered count.
 
+A page that was valid before a filter change may no longer exist. The pagination tool checks the live count on every call and rejects an out-of-range page without applying it.
+
 For forms, Angular Signal Forms can already expose forms directly with `provideExperimentalWebMcpForms()` and `experimentalWebMcpTool` on `form()`. Use that built-in integration rather than creating a separate tool for each input.
 
 ## Safety and compatibility
