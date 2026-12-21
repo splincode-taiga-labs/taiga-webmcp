@@ -16,7 +16,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-native',
-      testMatch: '**/native.spec.ts',
+      testMatch: '**/native.pw.ts',
       use: {
         browserName: 'chromium',
         launchOptions: {executablePath, args: ['--enable-features=WebMCP']},
@@ -24,7 +24,7 @@ export default defineConfig({
     },
     {
       name: 'chromium-ui-only',
-      testMatch: '**/ui-only.spec.ts',
+      testMatch: '**/ui-only.pw.ts',
       use: {
         browserName: 'chromium',
         launchOptions: {executablePath, args: ['--disable-features=WebMCP']},
