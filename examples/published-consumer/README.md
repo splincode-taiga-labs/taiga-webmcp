@@ -31,16 +31,21 @@ workspace's source aliases, depend on the documentation app, or change either
 library's dependencies. On each run, CI reports the installed versions and Chromium
 build; a failure retains traces.
 
-The sample tests one reversible user operation: selecting fictional teams. It uses
+The first slice tests reversible selection of fictional teams. It uses
 `page.webmcp.tools()` and `page.webmcp.callTool()` directly. A tool call updates
 real Taiga UI chips; selecting the same options through the published locator-first
 harness from an equivalent empty state produces the same authorized snapshot.
 Rejected mixed selections (missing, disabled, or newly unavailable teams) leave
 the UI and snapshot unchanged. Navigating away unregisters both route-scoped
-tools; remounting starts with fresh state. No backend, account, model, credentials,
-or AI agent is involved.
+tools; remounting starts with fresh state. A second mounted picker demonstrates
+that the published harness follows its own popup and cannot change the primary
+route tool's snapshot. The separate `/draft` example uses Angular's native
+Signal Forms tool and shows that both a manual and a native rejected submission
+leave the previously accepted draft intact. The `/records` example uses
+the published table and pagination harnesses to compare filter, sort, and page
+changes with the tool snapshot, including rejection of a page made stale by a
+manual filter. No backend, account, model, credentials, or AI agent is involved.
 
-Scope: this matrix is evidence for this MultiSelect slice on Chromium only, not
-a support claim for Firefox, WebKit, other Taiga UI or Angular versions, or all
-controls. The main repository's packed-library checks and demo tests remain
-independent.
+Scope: this matrix covers these MultiSelect, Signal Forms, and table slices on Chromium only.
+It does not claim support for Firefox, WebKit, other Taiga UI or Angular versions, or all
+controls. The main repository's packed-library checks and demo tests remain independent.

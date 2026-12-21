@@ -3,10 +3,13 @@ import {
   Injectable,
   computed,
   inject,
+  input,
+  output,
   provideExperimentalWebMcpTools,
   signal,
 } from '@angular/core';
 import {FormsModule} from '@angular/forms';
+import {provideExperimentalWebMcpForms} from '@angular/forms/signals';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {RouterLink, RouterOutlet, provideRouter, withAutoCleanupInjectors} from '@angular/router';
 import {
@@ -19,6 +22,9 @@ import {
 } from '@taiga-ui/core';
 import {TuiChevron, TuiDataListWrapper, TuiInputChip, TuiMultiSelect} from '@taiga-ui/kit';
 import {tuiWebMcpMultiSelectionTool, tuiWebMcpReadTool} from '@taiga-ui-labs/webmcp';
+
+import {Draft} from './draft';
+import {RecordsTable, TABLE_PROVIDERS} from './table';
 
 const TEAMS = [
   {id: 'platform', label: 'Platform'},
@@ -78,7 +84,7 @@ const readTeams = tuiWebMcpReadTool({
 });
 
 @Component({
-  selector: 'app-teams',
+  selector: 'app-team-picker',
   imports: [
     FormsModule,
     TuiTextfield,
@@ -94,18 +100,46 @@ const readTeams = tuiWebMcpReadTool({
     }),
   ],
   template: `
-    <h1>Teams</h1>
-    <tui-textfield multi tuiChevron data-testid="teams-field">
+    <tui-textfield multi tuiChevron [attr.data-testid]="fieldId()">
       <input
-        aria-label="Teams"
+        [attr.aria-label]="label()"
         placeholder="Choose teams"
         tuiInputChip
         tuiSelectLike
-        [ngModel]="state.selectedLabels()"
-        (ngModelChange)="state.setLabels($event)"
+        [ngModel]="selection()"
+        (ngModelChange)="selectionChange.emit($event)"
       />
-      <tui-data-list-wrapper *tuiDropdown tuiMultiSelectGroup [items]="state.labels()" />
+      <tui-data-list-wrapper *tuiDropdown tuiMultiSelectGroup [items]="options()" />
     </tui-textfield>
+  `,
+})
+class TeamPicker {
+  protected readonly fieldId = input.required<string>();
+  protected readonly label = input.required<string>();
+  protected readonly options = input.required<readonly string[]>();
+  protected readonly selection = input.required<readonly string[]>();
+  protected readonly selectionChange = output<readonly string[]>();
+}
+
+@Component({
+  selector: 'app-teams',
+  imports: [TeamPicker],
+  template: `
+    <h1>Teams</h1>
+    <app-team-picker
+      fieldId="teams-field"
+      label="Teams"
+      [options]="state.labels()"
+      [selection]="state.selectedLabels()"
+      (selectionChange)="state.setLabels($event)"
+    />
+    <app-team-picker
+      fieldId="backup-teams-field"
+      label="Backup teams"
+      [options]="backup.labels()"
+      [selection]="backup.selectedLabels()"
+      (selectionChange)="backup.setLabels($event)"
+    />
     <button type="button" (click)="state.removeDesign()">
       Remove Design Systems from available teams
     </button>
@@ -113,6 +147,7 @@ const readTeams = tuiWebMcpReadTool({
 })
 class Teams {
   protected readonly state = inject(TeamsState);
+  protected readonly backup = new TeamsState();
 }
 
 @Component({selector: 'app-home', template: '<h1>Home</h1>'})
@@ -126,6 +161,8 @@ class Home {}
       <nav aria-label="Example">
         <a routerLink="/">Home</a>
         <a routerLink="/teams">Teams</a>
+        <a routerLink="/draft">Draft</a>
+        <a routerLink="/records">Records</a>
       </nav>
       <main>
         <router-outlet />
@@ -138,6 +175,7 @@ class App {}
 void bootstrapApplication(App, {
   providers: [
     provideTaiga(),
+    provideExperimentalWebMcpForms(),
     {
       provide: TUI_ICON_RESOLVER,
       useValue: (name: string) => '/assets/icons/' + name.replace(/^@tui\./, '') + '.svg',
@@ -145,6 +183,8 @@ void bootstrapApplication(App, {
     provideRouter(
       [
         {path: '', component: Home},
+        {path: 'draft', component: Draft},
+        {path: 'records', component: RecordsTable, providers: TABLE_PROVIDERS},
         {
           path: 'teams',
           component: Teams,

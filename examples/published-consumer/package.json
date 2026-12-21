@@ -18,6 +18,7 @@
     "@angular/platform-browser": "22.2.3",
     "@angular/router": "22.2.3",
     "@taiga-ui-labs/webmcp": "0.2.0",
+    "@taiga-ui/addon-table": "5.36.0",
     "@taiga-ui/cdk": "5.36.0",
     "@taiga-ui/core": "5.36.0",
     "@taiga-ui/i18n": "5.36.0",
