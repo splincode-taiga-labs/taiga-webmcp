@@ -10,6 +10,9 @@ const TABLE_TOOLS = [
 
 test('Angular exposes the semantic table tools to the browser agent', async ({page}) => {
   await page.goto('/#/table-tools');
+  await expect(page.getByRole('status', {name: 'Browser WebMCP'})).toContainText(
+    'Browser tool API available.',
+  );
 
   await expect
     .poll(async () => (await page.webmcp.tools()).map((tool) => tool.name))

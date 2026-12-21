@@ -24,9 +24,9 @@ Each consumer installs matching core, compiler and compiler-cli, compiles a mini
 
 The browser E2E suite runs the production demo built using the locked dependencies (Taiga UI 5.28.0 and Playwright 1.64.1 at the time of this change). The library does not import Taiga UI and has no Taiga UI peer dependency; this is not a promise of compatibility with every Taiga UI version.
 
-CI records the installed package versions and actual Chromium version in the workflow summary. Tests cover native WebMCP in Chromium with the experimental feature enabled, and manual UI/tool execution with it disabled. Other browsers and polyfills are not certified by these tests.
+CI records the installed package versions and actual Chromium version in the workflow summary. Tests cover native WebMCP in Chromium with the experimental feature enabled, and manual table, MultiSelect and Signal Forms use with it disabled. Other browsers and polyfills are not certified by these tests.
 
-No production library code enables browser features. The Angular integration checks for the native API and ordinary UI behavior must remain independent of it.
+The demo reports browser API capability at startup through an accessible status. An available API does not guarantee every tool is registered, usable, or authorized. No production library code enables browser features. The Angular integration checks for the native API and ordinary UI behavior must remain independent of it.
 
 ## Next release
 

@@ -11,6 +11,10 @@ test('the application and manual tools still work', async ({page}) => {
     ]),
   ).toEqual(['undefined', 'undefined']);
 
+  await expect(page.getByRole('status', {name: 'Browser WebMCP'})).toHaveText(
+    'Browser tools unavailable. You can still use this demo manually.',
+  );
+
   const input = page.getByPlaceholder('Search by name or team');
   await input.fill('Grace');
   await expect(page.getByRole('cell', {name: 'Grace Hopper'})).toBeVisible();
@@ -35,4 +39,28 @@ test('manual route tools work and reset without browser WebMCP', async ({page}) 
   await expect(page.getByPlaceholder('Search by name or team')).toBeVisible();
   await page.goto('/#/multi-select');
   await expect(selected).toContainText('None');
+});
+
+test('native Signal Forms can validate and submit manually without browser tools', async ({
+  page,
+}) => {
+  await page.goto('/#/signal-forms');
+  await expect(page.getByRole('status', {name: 'Browser WebMCP'})).toContainText(
+    'Browser tools unavailable.',
+  );
+  const save = page.getByRole('button', {name: 'Save draft'});
+  await save.click();
+  await expect(page.getByText('Full name is required.')).toBeVisible();
+  await expect(page.getByText('No draft submitted yet.')).toBeVisible();
+
+  await page.getByLabel('Full name').fill('Ada Lovelace');
+  await page.getByLabel('Email').fill('ada@example.com');
+  await page.getByLabel('Team').click();
+  await page.getByText('Platform', {exact: true}).click();
+  await save.click();
+
+  const result = page.locator('.demo-result');
+  await expect(result).toContainText('Ada Lovelace');
+  await expect(result).toContainText('ada@example.com');
+  await expect(result).toContainText('Platform');
 });
