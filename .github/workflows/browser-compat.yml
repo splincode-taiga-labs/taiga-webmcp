@@ -1,0 +1,64 @@
+name: Browser compatibility
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/browser-compat.yml'
+      - 'playwright*.config.ts'
+      - 'tests/browser-compat/**'
+      - 'apps/demo/**'
+      - 'packages/webmcp/**'
+      - 'scripts/serve-demo.mjs'
+      - 'angular.json'
+      - 'package*.json'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/browser-compat.yml'
+      - 'playwright*.config.ts'
+      - 'tests/browser-compat/**'
+      - 'apps/demo/**'
+      - 'packages/webmcp/**'
+      - 'scripts/serve-demo.mjs'
+      - 'angular.json'
+      - 'package*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            project: firefox-native
+          - browser: webkit
+            project: webkit-ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps "${BROWSER}"
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - run: npm run test:e2e -- --config playwright.compat.config.ts --project "${PROJECT}"
+        env:
+          PROJECT: ${{ matrix.project }}
+      - name: Upload browser traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
