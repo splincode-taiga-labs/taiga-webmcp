@@ -1,4 +1,4 @@
-import {hasExactInputKeys} from './input';
+import {exceedsMaxLength, hasExactInputKeys} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpMultiSelectionOptions} from './types';
@@ -14,6 +14,18 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
     throw new RangeError('maxSelection must be a positive safe integer');
   }
 
+  const maxIdLength = config.maxIdLength;
+
+  if (maxIdLength !== undefined && (!Number.isSafeInteger(maxIdLength) || maxIdLength < 1)) {
+    throw new RangeError('maxIdLength must be a positive safe integer');
+  }
+
+  const idSchema = {
+    type: 'string',
+    minLength: 1,
+    ...(maxIdLength === undefined ? {} : {maxLength: maxIdLength}),
+  } as const;
+
   return {
     name: config.name,
     description: config.description,
@@ -23,7 +35,7 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
       properties: {
         ids: {
           type: 'array',
-          items: {type: 'string', minLength: 1},
+          items: idSchema,
           uniqueItems: true,
           maxItems: maxSelection,
         },
@@ -45,7 +57,11 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
       const selectedIds: string[] = [];
 
       for (const id of ids) {
-        if (typeof id !== 'string' || !id) {
+        if (
+          typeof id !== 'string' ||
+          !id ||
+          (maxIdLength !== undefined && exceedsMaxLength(id, maxIdLength))
+        ) {
           return tuiWebMcpTextResult('Invalid selection IDs', true);
         }
 

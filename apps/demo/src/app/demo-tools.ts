@@ -69,6 +69,7 @@ export const MULTI_SELECTION_TOOL = tuiWebMcpMultiSelectionTool({
   options: () => inject(DemoState).teamOptions,
   select: (ids) => inject(DemoState).selectedTeamIds.set([...ids]),
   maxSelection: 3,
+  maxIdLength: 32,
 });
 
 export const READ_TEAM_OPTIONS_TOOL = tuiWebMcpReadTool({

@@ -34,12 +34,14 @@ This repository uses Prettier 3.9.10 for TypeScript, Angular templates, JSON, CS
 ## API
 
 - `tuiWebMcpFilterTool({name, description, setQuery, maxLength?})`: validates a string and updates a controlled filter.
-- `tuiWebMcpSelectionTool({name, description, options, select})`: checks the selected stable ID against the latest allowed options.
-- `tuiWebMcpMultiSelectionTool({name, description, options, select, maxSelection?})`: atomically replaces several selected stable IDs, checking a fresh allowlist, uniqueness, and an optional limit (100 by default). Pass `ids: []` to clear.
+- `tuiWebMcpSelectionTool({name, description, options, select, maxIdLength?})`: checks the selected stable ID against the latest allowed options.
+- `tuiWebMcpMultiSelectionTool({name, description, options, select, maxSelection?, maxIdLength?})`: atomically replaces several selected stable IDs, checking a fresh allowlist, uniqueness, and an optional limit (100 by default). Pass `ids: []` to clear.
 - `tuiWebMcpReadTool({name, description, read, maxBytes?})`: serializes an explicit, read-only snapshot. An optional positive UTF-8 byte limit rejects oversized JSON without returning partial data. For large datasets, return a projection or a page from `read`; the limit is checked after serialization.
 - `tuiWebMcpSortTool({name, description, columns, setSort})`: sorts using approved column names and `asc`/`desc` directions.
 - `tuiWebMcpPaginationTool({name, description, pageSizes, getTotal, setPagination})`: validates zero-based page indices and allowed sizes against the current item count.
 - `tuiWebMcpTextResult(text, isError?)`: creates a text tool response.
+
+Both selection helpers accept an optional `maxIdLength` in Unicode code points. Overlong IDs are rejected before the host options are read; when unset, no ID length limit is applied.
 
 Example:
 

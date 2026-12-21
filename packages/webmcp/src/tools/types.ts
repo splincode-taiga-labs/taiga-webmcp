@@ -25,6 +25,8 @@ export interface TuiWebMcpSelectionOptions {
   /** Read allowed values when the tool executes, not at registration time. */
   readonly options: () => readonly TuiWebMcpSelectionOption[];
   readonly select: (id: string, signal?: AbortSignal) => void | PromiseLike<void>;
+  /** Optional maximum Unicode code points in a supplied ID. */
+  readonly maxIdLength?: number;
 }
 
 export interface TuiWebMcpReadOptions {
@@ -79,4 +81,6 @@ export interface TuiWebMcpMultiSelectionOptions {
   readonly select: (ids: readonly string[], signal?: AbortSignal) => void | PromiseLike<void>;
   /** Maximum number of selected items; defaults to 100. */
   readonly maxSelection?: number;
+  /** Optional maximum Unicode code points per supplied ID. */
+  readonly maxIdLength?: number;
 }

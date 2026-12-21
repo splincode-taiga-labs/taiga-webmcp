@@ -1,17 +1,29 @@
-import {hasExactInputKeys} from './input';
+import {exceedsMaxLength, hasExactInputKeys} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpSelectionOptions} from './types';
 
 /** Select a stable ID that is currently allowed, not a potentially ambiguous label. */
 export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
+  const maxIdLength = config.maxIdLength;
+
+  if (maxIdLength !== undefined && (!Number.isSafeInteger(maxIdLength) || maxIdLength < 1)) {
+    throw new RangeError('maxIdLength must be a positive safe integer');
+  }
+
+  const idSchema = {
+    type: 'string',
+    minLength: 1,
+    ...(maxIdLength === undefined ? {} : {maxLength: maxIdLength}),
+  } as const;
+
   return {
     name: config.name,
     description: config.description,
     annotations: {readOnlyHint: false, untrustedContentHint: true},
     inputSchema: {
       type: 'object',
-      properties: {id: {type: 'string', minLength: 1}},
+      properties: {id: idSchema},
       required: ['id'],
       additionalProperties: false,
     } as const,
@@ -22,7 +34,11 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
 
       const {id} = input;
 
-      if (typeof id !== 'string' || !id) {
+      if (
+        typeof id !== 'string' ||
+        !id ||
+        (maxIdLength !== undefined && exceedsMaxLength(id, maxIdLength))
+      ) {
         return tuiWebMcpTextResult('Invalid selection ID', true);
       }
 
