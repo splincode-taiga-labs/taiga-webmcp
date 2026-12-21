@@ -1,0 +1,44 @@
+name: Published consumer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/published-consumer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - run: npm ci --strict-peer-deps --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --only-shell chromium
+      - name: Record published versions and browser
+        run: |
+          {
+            echo '### Isolated published consumer'
+            echo '~~~'
+            npm ls --depth=0 @angular/core @taiga-ui/core @taiga-ui-labs/webmcp @taiga-ui-labs/playwright @playwright/test
+            node -e "const {chromium} = require('@playwright/test'); (async () => { const browser = await chromium.launch(); try { console.log('Chromium ' + browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: npm test
+      - name: Upload Playwright reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-consumer-playwright-report
+          path: |
+            examples/published-consumer/playwright-report/
+            examples/published-consumer/test-results/
+          if-no-files-found: ignore
