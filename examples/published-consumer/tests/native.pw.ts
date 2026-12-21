@@ -1,5 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
-import {tuiMultiSelect} from '@taiga-ui-labs/playwright';
+import {tuiMultiSelect, tuiTable, tuiTablePagination} from '@taiga-ui-labs/playwright';
 
 const SET = 'setDemoTeams';
 const READ = 'readDemoTeams';
@@ -184,4 +184,71 @@ test('native Signal Forms and manual submission preserve the last accepted draft
 
   await page.getByRole('link', {name: 'Teams'}).click();
   await expect.poll(() => registered(page)).toEqual(TOOLS);
+});
+
+test('published table and pagination harnesses observe filter, sort, and stale-page contracts', async ({
+  page,
+}) => {
+  await page.goto('/records');
+  await expect
+    .poll(() => registered(page))
+    .toEqual(['filterRecords', 'paginateRecords', 'readRecords', 'sortRecords']);
+  const table = tuiTable(page.getByRole('table', {name: 'Fictional records'}));
+  const pagination = tuiTablePagination(page.getByTestId('records-pagination'));
+  const names = table.rows.getByRole('cell').and(page.locator('td:first-child'));
+  const snapshot = (): Promise<unknown> => page.webmcp.callTool('readRecords', {}, {timeout: 3000});
+
+  await expect(names).toHaveText(['Ada', 'Bruno']);
+  const sortResult: unknown = await page.webmcp.callTool(
+    'sortRecords',
+    {column: 'name', direction: 'desc'},
+    {timeout: 3000},
+  );
+  expect(sortResult).not.toMatchObject({isError: true});
+  await expect(names).toHaveText(['Farah', 'Elias']);
+
+  const last = {page: 2, size: 2};
+  const pageResult: unknown = await page.webmcp.callTool('paginateRecords', last, {timeout: 3000});
+  expect(pageResult).not.toMatchObject({isError: true});
+  await pagination.expectRange(5, 6);
+  await expect(names).toHaveText(['Bruno', 'Ada']);
+  expect(await snapshot()).toMatchObject({
+    content: [
+      {
+        type: 'text',
+        text: '{"query":"","direction":"desc","page":2,"size":2,"total":6,"ids":["bruno","ada"]}',
+      },
+    ],
+  });
+
+  await page.getByRole('textbox', {name: 'Filter records'}).fill('Platform');
+  await expect(names).toHaveText(['Elias', 'Clara']);
+  await page.getByRole('button', {name: 'Sort by name'}).click();
+  await expect(names).toHaveText(['Ada', 'Clara']);
+  await pagination.nextPage();
+  await pagination.expectRange(3, 3);
+  await expect(names).toHaveText(['Elias']);
+  const before = await snapshot();
+  expect(before).toMatchObject({
+    content: [
+      {
+        type: 'text',
+        text: '{"query":"Platform","direction":"asc","page":1,"size":2,"total":3,"ids":["elias"]}',
+      },
+    ],
+  });
+
+  const rejected: unknown = await page.webmcp.callTool('paginateRecords', last, {timeout: 3000});
+  expect(rejected).toMatchObject({isError: true});
+  expect(await snapshot()).toEqual(before);
+  await expect(names).toHaveText(['Elias']);
+
+  const filterResult: unknown = await page.webmcp.callTool(
+    'filterRecords',
+    {query: 'Design'},
+    {timeout: 3000},
+  );
+  expect(filterResult).not.toMatchObject({isError: true});
+  await expect(names).toHaveText(['Bruno', 'Daria']);
+  await expect(page.getByRole('textbox', {name: 'Filter records'})).toHaveValue('Design');
 });

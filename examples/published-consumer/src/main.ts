@@ -24,6 +24,7 @@ import {TuiChevron, TuiDataListWrapper, TuiInputChip, TuiMultiSelect} from '@tai
 import {tuiWebMcpMultiSelectionTool, tuiWebMcpReadTool} from '@taiga-ui-labs/webmcp';
 
 import {Draft} from './draft';
+import {RecordsTable, TABLE_PROVIDERS} from './table';
 
 const TEAMS = [
   {id: 'platform', label: 'Platform'},
@@ -161,6 +162,7 @@ class Home {}
         <a routerLink="/">Home</a>
         <a routerLink="/teams">Teams</a>
         <a routerLink="/draft">Draft</a>
+        <a routerLink="/records">Records</a>
       </nav>
       <main>
         <router-outlet />
@@ -182,6 +184,7 @@ void bootstrapApplication(App, {
       [
         {path: '', component: Home},
         {path: 'draft', component: Draft},
+        {path: 'records', component: RecordsTable, providers: TABLE_PROVIDERS},
         {
           path: 'teams',
           component: Teams,
