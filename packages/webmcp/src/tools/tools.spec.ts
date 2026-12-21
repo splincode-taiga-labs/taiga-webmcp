@@ -88,6 +88,66 @@ describe('WebMCP tools', () => {
     expect(select).toHaveBeenCalledExactlyOnceWith('two', undefined);
   });
 
+  it('bounds single-select IDs before consulting the host', async () => {
+    const select = vi.fn();
+    const options = vi.fn(() => [
+      {id: '🧪é', label: 'Allowed'},
+      {id: '🧪éx', label: 'Over the limit'},
+    ]);
+    const tool = tuiWebMcpSelectionTool({
+      name: 'select',
+      description: 'Select',
+      maxIdLength: 2,
+      options,
+      select,
+    });
+
+    expect((await tool.execute({id: '🧪éx'})).isError).toBe(true);
+    expect(options).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
+    expect(tool.inputSchema.properties.id).toMatchObject({maxLength: 2});
+    expect((await tool.execute({id: '🧪é'})).isError).toBeUndefined();
+    expect(select).toHaveBeenCalledExactlyOnceWith('🧪é', undefined);
+  });
+
+  it('rejects a mixed batch containing an oversized ID before consulting the host', async () => {
+    const select = vi.fn();
+    const options = vi.fn(() => [
+      {id: '🧪', label: 'Allowed'},
+      {id: '🧪x', label: 'Over the limit'},
+    ]);
+    const tool = tuiWebMcpMultiSelectionTool({
+      name: 'select',
+      description: 'Select',
+      maxIdLength: 1,
+      options,
+      select,
+    });
+
+    expect((await tool.execute({ids: ['🧪', '🧪x']})).isError).toBe(true);
+    expect(options).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
+    expect(tool.inputSchema.properties.ids.items).toMatchObject({maxLength: 1});
+    expect((await tool.execute({ids: ['🧪']})).isError).toBeUndefined();
+    expect(select).toHaveBeenCalledExactlyOnceWith(['🧪'], undefined);
+  });
+
+  it('rejects invalid ID limits for both selection helpers', () => {
+    for (const factory of [tuiWebMcpSelectionTool, tuiWebMcpMultiSelectionTool]) {
+      for (const maxIdLength of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+        expect(() =>
+          factory({
+            name: 'select',
+            description: 'Select',
+            options: () => [],
+            select: vi.fn(),
+            maxIdLength,
+          }),
+        ).toThrow(RangeError);
+      }
+    }
+  });
+
   it('selects several approved stable IDs atomically and preserves input order', async () => {
     const select = vi.fn();
     const tool = tuiWebMcpMultiSelectionTool({

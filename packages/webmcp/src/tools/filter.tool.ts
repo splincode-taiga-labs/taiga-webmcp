@@ -1,28 +1,7 @@
-import {hasExactInputKeys} from './input';
+import {exceedsMaxLength, hasExactInputKeys} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpFilterOptions} from './types';
-
-// JSON Schema counts Unicode code points, not UTF-16 code units.
-function exceedsMaxLength(query: string, maxLength: number): boolean {
-  if (query.length <= maxLength) {
-    return false;
-  }
-
-  if (query.length > 2 * maxLength) {
-    return true;
-  }
-
-  const codePoints = query[Symbol.iterator]();
-
-  for (let length = 0; length <= maxLength; length++) {
-    if (codePoints.next().done) {
-      return false;
-    }
-  }
-
-  return true;
-}
 
 /**
  * Exposes a semantic search/filter operation, never an artificial DOM click.

@@ -156,6 +156,12 @@ test('native WebMCP multi-selection synchronizes with Taiga UI and clears atomic
   expect(denied).toMatchObject({isError: true});
   await expect(page.getByTestId('selected-team-ids')).toContainText('team-platform, team-design');
 
+  const oversized: unknown = await page.webmcp.callTool('selectDemoTeams', {
+    ids: ['team-platform', 'x'.repeat(33)],
+  });
+  expect(oversized).toMatchObject({isError: true});
+  await expect(page.getByTestId('selected-team-ids')).toContainText('team-platform, team-design');
+
   const cleared: unknown = await page.webmcp.callTool('selectDemoTeams', {ids: []});
   expect(cleared).toMatchObject({content: [{type: 'text', text: 'Selected 0 items'}]});
   await expect(page.getByTestId('selected-team-ids')).toContainText('None');

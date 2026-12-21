@@ -72,6 +72,7 @@ provideExperimentalWebMcpTools([
     options: () => inject(TeamsState).availableTeams(),
     select: (ids) => inject(TeamsState).selectedIds.set(ids),
     maxSelection: 3,
+    maxIdLength: 32,
   }),
 ]);`,
   HTML: `<tui-textfield multi tuiChevron>
