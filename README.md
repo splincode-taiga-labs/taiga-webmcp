@@ -27,6 +27,16 @@ Open http://localhost:4200/#/webmcp to see the **@taiga-ui/addon-doc** demo. Use
 
 `npm run build:demo` builds the documentation site for static hosting. The demo copies SVG icons from the `@taiga-ui/icons` package into `assets/taiga-ui/icons` and ships its own local logo; both work when hosted under the GitHub Pages repository subpath without relying on an external CDN.
 
+## Agent workflow
+
+The [Taiga WebMCP Agent Skill](skills/taiga-webmcp/SKILL.md) shows how to verify installed APIs, scope tools, and test the real browser path. Install it with an Agent Skills-compatible client, or run:
+
+```bash
+npx skills add splincode-taiga-labs/taiga-webmcp --skill taiga-webmcp
+```
+
+The skill does not install a runtime dependency. Follow the [WebStorm-to-browser guide](docs/agent-workflow.md) to reproduce the reference checks on the demo.
+
 ## Formatting
 
 This repository uses Prettier 3.9.10 for TypeScript, Angular templates, JSON, CSS, Markdown, and GitHub Actions YAML. Run `npm run format` to format supported files and `npm run format:check` to verify them. CI enforces the formatting check. ESLint applies Angular rules and type-aware TypeScript rules with TypeScript's project service, independently of Prettier. Run `npm run lint` to check code and `npm run lint:fix` for safe automatic fixes. Type-aware rules check promise handling and unsafe uses of types without adding another compilation step.
