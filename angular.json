@@ -60,6 +60,24 @@
           "defaultConfiguration": "development"
         }
       }
+    },
+    "webmcp-lifecycle-fixture": {
+      "projectType": "application",
+      "root": "tests/fixtures/webmcp-lifecycle",
+      "sourceRoot": "tests/fixtures/webmcp-lifecycle",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/webmcp-lifecycle-fixture",
+            "index": "tests/fixtures/webmcp-lifecycle/index.html",
+            "browser": "tests/fixtures/webmcp-lifecycle/main.ts",
+            "tsConfig": "tests/fixtures/webmcp-lifecycle/tsconfig.app.json",
+            "baseHref": "./"
+          }
+        }
+      }
     }
   }
 }
