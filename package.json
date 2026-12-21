@@ -16,7 +16,7 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "serve:demo": "node scripts/serve-demo.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "ng build webmcp-lifecycle-fixture && playwright test"
   },
   "engines": {
     "node": ">=22.22.3"

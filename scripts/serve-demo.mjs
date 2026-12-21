@@ -3,7 +3,10 @@ import {stat} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {extname, join, resolve, sep} from 'node:path';
 
-const root = resolve('dist/demo/browser');
+const demoRoot = resolve('dist/demo/browser');
+const fixturePrefix = '/__fixtures__/webmcp-lifecycle/';
+const fixtureRoot = resolve('dist/webmcp-lifecycle-fixture/browser');
+const includeFixtures = process.argv.includes('--fixtures');
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -19,7 +22,10 @@ createServer(async (request, response) => {
 
   try {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-    file = resolve(root, `.${pathname}`);
+    const isFixture = includeFixtures && pathname.startsWith(fixturePrefix);
+    const root = isFixture ? fixtureRoot : demoRoot;
+    const relative = isFixture ? pathname.slice(fixturePrefix.length) : pathname.slice(1);
+    file = resolve(root, relative);
 
     if (file !== root && !file.startsWith(root + sep)) {
       response.writeHead(403).end();
