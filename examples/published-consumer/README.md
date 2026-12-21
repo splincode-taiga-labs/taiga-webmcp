@@ -37,10 +37,14 @@ real Taiga UI chips; selecting the same options through the published locator-fi
 harness from an equivalent empty state produces the same authorized snapshot.
 Rejected mixed selections (missing, disabled, or newly unavailable teams) leave
 the UI and snapshot unchanged. Navigating away unregisters both route-scoped
-tools; remounting starts with fresh state. No backend, account, model, credentials,
-or AI agent is involved.
+tools; remounting starts with fresh state. A second mounted picker demonstrates
+that the published harness follows its own popup and cannot change the primary
+route tool's snapshot. The separate `/draft` example uses Angular's native
+Signal Forms tool and shows that both a manual and a native rejected submission
+leave the previously accepted draft intact. No backend, account, model,
+credentials, or AI agent is involved.
 
-Scope: this matrix is evidence for this MultiSelect slice on Chromium only, not
+Scope: this matrix is evidence for these MultiSelect and Signal Forms slices on Chromium only, not
 a support claim for Firefox, WebKit, other Taiga UI or Angular versions, or all
 controls. The main repository's packed-library checks and demo tests remain
 independent.

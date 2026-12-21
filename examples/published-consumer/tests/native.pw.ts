@@ -106,3 +106,82 @@ test('route navigation unregisters both tools and remounts clean state', async (
   await expectSnapshot(page, []);
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
 });
+
+test('two mounted controls resolve their own popup and do not share selection', async ({page}) => {
+  await page.goto('/teams');
+  await expect.poll(() => registered(page)).toEqual(TOOLS);
+  const primary = control(page);
+  const backup = tuiMultiSelect(page.getByTestId('backup-teams-field'));
+
+  await primary.input.press('ArrowDown');
+  await expect(primary.input).toHaveAttribute('aria-expanded', 'true');
+  const primaryPopup = await primary.input.getAttribute('aria-controls');
+  expect(primaryPopup).toBeTruthy();
+
+  await backup.input.press('ArrowDown');
+  await expect(backup.input).toHaveAttribute('aria-expanded', 'true');
+  const backupPopup = await backup.input.getAttribute('aria-controls');
+  expect(backupPopup).toBeTruthy();
+  expect(backupPopup).not.toBe(primaryPopup);
+
+  await backup.selectOption('Platform');
+  await expect(backup.chips).toHaveText(['Platform']);
+  await expect(primary.chips).toHaveCount(0);
+  await expectSnapshot(page, []);
+
+  await primary.selectOption('Operations');
+  await expect(primary.chips).toHaveText(['Operations']);
+  await expect(backup.chips).toHaveText(['Platform']);
+  await expectSnapshot(page, ['operations']);
+
+  await page.webmcp.callTool(SET, {ids: ['design']}, {timeout: 3000});
+  await expect(primary.chips).toHaveText(['Design Systems']);
+  await expect(backup.chips).toHaveText(['Platform']);
+  await expectSnapshot(page, ['design']);
+});
+
+test('native Signal Forms and manual submission preserve the last accepted draft on rejection', async ({
+  page,
+}) => {
+  await page.goto('/draft');
+  await expect.poll(() => registered(page)).toEqual(['saveLocalDraft']);
+  const saved = page.getByTestId('saved-draft');
+  const title = page.getByRole('textbox', {name: 'Title'});
+  await expect(saved).toHaveText('Nothing saved');
+
+  const accepted: unknown = await page.webmcp.callTool(
+    'saveLocalDraft',
+    {title: 'Browser draft'},
+    {timeout: 3000},
+  );
+  expect(accepted).toMatchObject({
+    content: [{type: 'text', text: 'Form submitted successfully.'}],
+  });
+  await expect(saved).toHaveText('Browser draft');
+
+  const rejected: unknown = await page.webmcp.callTool(
+    'saveLocalDraft',
+    {title: 'Reserved'},
+    {timeout: 3000},
+  );
+  expect(rejected).toMatchObject({
+    content: [
+      {type: 'text', text: 'Form submission failed:\ntitle: This example title is reserved.'},
+    ],
+  });
+  await expect(saved).toHaveText('Browser draft');
+
+  // Native submission can reject on Angular's own validator; the ordinary form
+  // must still apply the exact same validation without involving WebMCP.
+  await title.fill('Reserved');
+  await page.getByRole('button', {name: 'Save local draft'}).click();
+  await expect(page.getByRole('alert')).toHaveText('This example title is reserved.');
+  await expect(saved).toHaveText('Browser draft');
+
+  await title.fill('Manual draft');
+  await page.getByRole('button', {name: 'Save local draft'}).click();
+  await expect(saved).toHaveText('Manual draft');
+
+  await page.getByRole('link', {name: 'Teams'}).click();
+  await expect.poll(() => registered(page)).toEqual(TOOLS);
+});
