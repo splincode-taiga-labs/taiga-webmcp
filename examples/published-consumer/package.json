@@ -1,0 +1,40 @@
+{
+  "name": "taiga-webmcp-published-consumer",
+  "private": true,
+  "scripts": {
+    "build": "ng build",
+    "serve": "ng serve --host 127.0.0.1 --port 4174 --no-hmr --live-reload=false",
+    "test": "playwright test"
+  },
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "dependencies": {
+    "@angular/cdk": "22.2.2",
+    "@angular/common": "22.2.3",
+    "@angular/compiler": "22.2.3",
+    "@angular/core": "22.2.3",
+    "@angular/forms": "22.2.3",
+    "@angular/platform-browser": "22.2.3",
+    "@angular/router": "22.2.3",
+    "@taiga-ui-labs/webmcp": "0.2.0",
+    "@taiga-ui/cdk": "5.36.0",
+    "@taiga-ui/core": "5.36.0",
+    "@taiga-ui/i18n": "5.36.0",
+    "@taiga-ui/icons": "5.36.0",
+    "@taiga-ui/kit": "5.36.0",
+    "@taiga-ui/styles": "5.36.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.2.3",
+    "@angular/cli": "22.2.3",
+    "@angular/compiler-cli": "22.2.3",
+    "@playwright/test": "1.64.1",
+    "@taiga-ui-labs/playwright": "1.4.0",
+    "@types/node": "24.0.0",
+    "less": "4.5.1",
+    "typescript": "6.0.3"
+  }
+}

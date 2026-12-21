@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "projects": {
+    "consumer": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.app.json",
+            "outputPath": "dist/consumer",
+            "styles": ["node_modules/@taiga-ui/styles/taiga-ui-theme.less"],
+            "assets": [
+              {
+                "glob": "**/*.svg",
+                "input": "node_modules/@taiga-ui/icons/src",
+                "output": "assets/icons"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {"buildTarget": "consumer:build"}
+        }
+      }
+    }
+  }
+}
