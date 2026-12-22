@@ -4,9 +4,15 @@ on:
   release:
     types: [published]
   schedule:
-    - cron: '37 3 * * *'
+    # 06:00 Moscow, with retries if the external clock or CI is late.
+    - cron: '0 3 * * *'
+    - cron: '37 3,6 * * *'
   workflow_dispatch:
     inputs:
+      daily:
+        description: Apply the Moscow daily release window
+        type: boolean
+        default: false
       publish:
         description: Publish the candidate (unchecked = plan only)
         type: boolean
@@ -47,6 +53,7 @@ jobs:
         id: candidate
         shell: bash
         env:
+          DAILY: ${{ github.event_name == 'schedule' || inputs.daily }}
           GH_TOKEN: ${{ github.token }}
           MANUAL_TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -60,6 +67,16 @@ jobs:
           if [[ "$GITHUB_REF" != refs/heads/main ]]; then
             echo 'Automatic releases only run on main.' >&2
             exit 1
+          fi
+
+          if [[ "$DAILY" == true ]]; then
+            export TZ=Europe/Moscow
+            published_at="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .published_at)"
+            [[ "$published_at" == *Z ]] || exit 1
+            if [[ "$(date +%H)" < 06 || "$(date -d "$published_at" +%F)" == "$(date +%F)" ]]; then
+              echo 'Outside the daily window or already released today in Moscow.'
+              exit 0
+            fi
           fi
 
           previous_tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
