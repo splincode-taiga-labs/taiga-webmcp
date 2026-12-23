@@ -44,7 +44,10 @@ Signal Forms tool and shows that both a manual and a native rejected submission
 leave the previously accepted draft intact. The `/records` example uses
 the published table and pagination harnesses to compare filter, sort, and page
 changes with the tool snapshot, including rejection of a page made stale by a
-manual filter. No backend, account, model, credentials, or AI agent is involved.
+manual filter. It also checks native and manual page-size changes (2 and 4 rows),
+including the preserved first visible record after a manual resize and rejection
+of unsupported sizes or page/size pairs without changing the table. No backend,
+account, model, credentials, or AI agent is involved.
 
 Scope: this matrix covers these MultiSelect, Signal Forms, and table slices on Chromium only.
 It does not claim support for Firefox, WebKit, other Taiga UI or Angular versions, or all

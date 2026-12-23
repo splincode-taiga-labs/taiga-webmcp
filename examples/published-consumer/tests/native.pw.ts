@@ -252,3 +252,68 @@ test('published table and pagination harnesses observe filter, sort, and stale-p
   await expect(names).toHaveText(['Bruno', 'Daria']);
   await expect(page.getByRole('textbox', {name: 'Filter records'})).toHaveValue('Design');
 });
+
+test('native page size changes and manual resizing agree without accepting incompatible pages', async ({
+  page,
+}) => {
+  await page.goto('/records');
+  await expect
+    .poll(() => registered(page))
+    .toEqual(['filterRecords', 'paginateRecords', 'readRecords', 'sortRecords']);
+  const table = tuiTable(page.getByRole('table', {name: 'Fictional records'}));
+  const pagination = tuiTablePagination(page.getByTestId('records-pagination'));
+  const names = table.rows.getByRole('cell').and(page.locator('td:first-child'));
+  const change = (pageIndex: number, size: number): Promise<unknown> =>
+    page.webmcp.callTool('paginateRecords', {page: pageIndex, size}, {timeout: 3000});
+  const snapshot = (): Promise<unknown> => page.webmcp.callTool('readRecords', {}, {timeout: 3000});
+
+  await expect(names).toHaveText(['Ada', 'Bruno']);
+  expect(await change(0, 4)).not.toMatchObject({isError: true});
+  await pagination.expectRange(1, 4);
+  await expect(names).toHaveText(['Ada', 'Bruno', 'Clara', 'Daria']);
+  expect(await change(2, 2)).not.toMatchObject({isError: true});
+  await pagination.expectRange(5, 6);
+  await expect(names).toHaveText(['Elias', 'Farah']);
+
+  // Taiga UI maintains the first visible record when the user changes page size.
+  await pagination.host.getByRole('button', {name: '5–6'}).click();
+  await page.getByRole('option', {name: '4', exact: true}).click();
+  await pagination.expectRange(5, 6);
+  await expect(names).toHaveText(['Elias', 'Farah']);
+  const resized = await snapshot();
+  expect(resized).toMatchObject({
+    content: [
+      {
+        type: 'text',
+        text: '{"query":"","direction":"asc","page":1,"size":4,"total":6,"ids":["elias","farah"]}',
+      },
+    ],
+  });
+
+  // A page index that was valid at size 2 is not valid at size 4.
+  for (const [pageIndex, size] of [
+    [2, 4],
+    [0, 3],
+  ]) {
+    expect(await change(pageIndex, size)).toMatchObject({isError: true});
+    expect(await snapshot()).toEqual(resized);
+    await pagination.expectRange(5, 6);
+    await expect(names).toHaveText(['Elias', 'Farah']);
+  }
+
+  expect(await change(2, 2)).not.toMatchObject({isError: true});
+  expect(await snapshot()).toMatchObject({
+    content: [
+      {
+        type: 'text',
+        text: '{"query":"","direction":"asc","page":2,"size":2,"total":6,"ids":["elias","farah"]}',
+      },
+    ],
+  });
+  await pagination.expectRange(5, 6);
+  await expect(names).toHaveText(['Elias', 'Farah']);
+  expect(await change(1, 4)).not.toMatchObject({isError: true});
+  await pagination.expectRange(5, 6);
+  await expect(names).toHaveText(['Elias', 'Farah']);
+  expect(await snapshot()).toEqual(resized);
+});

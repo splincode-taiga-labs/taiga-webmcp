@@ -27,7 +27,7 @@ const RECORDS = [
   {id: 'ada', name: 'Ada', team: 'Platform', role: 'Developer'},
 ];
 
-const PAGE_SIZES = [2];
+const PAGE_SIZES = [2, 4];
 
 @Injectable()
 class TableState {
