@@ -14,6 +14,7 @@ jobs:
           node-version: '24.15.0'
       - run: npm ci --no-audit --no-fund
       - run: npm run format:check
+      - run: python3 scripts/test_release_window.py
       - name: Install published consumer for type-aware lint
         working-directory: examples/published-consumer
         run: npm ci --strict-peer-deps --no-audit --no-fund

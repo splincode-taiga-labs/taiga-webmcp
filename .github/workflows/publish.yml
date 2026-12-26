@@ -4,13 +4,13 @@ on:
   release:
     types: [published]
   schedule:
-    # 06:00 Moscow, with retries if the external clock or CI is late.
-    - cron: '0 3 * * *'
-    - cron: '37 3,6 * * *'
+    # 06:00 Moscow on weekdays, with retries if the external clock or CI is late.
+    - cron: '0 3 * * 1-5'
+    - cron: '37 3,6 * * 1-5'
   workflow_dispatch:
     inputs:
       daily:
-        description: Apply the Moscow daily release window
+        description: Apply the Moscow weekday release window
         type: boolean
         default: false
       publish:
@@ -71,10 +71,15 @@ jobs:
 
           if [[ "$DAILY" == true ]]; then
             export TZ=Europe/Moscow
+            read -r weekday hour today <<< "$(date '+%u %H %F')"
+            if [[ "$weekday" -gt 5 || "$hour" < 06 ]]; then
+              echo 'Outside the Moscow weekday release window.'
+              exit 0
+            fi
             published_at="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .published_at)"
             [[ "$published_at" == *Z ]] || exit 1
-            if [[ "$(date +%H)" < 06 || "$(date -d "$published_at" +%F)" == "$(date +%F)" ]]; then
-              echo 'Outside the daily window or already released today in Moscow.'
+            if [[ "$(date -d "$published_at" +%F)" == "$today" ]]; then
+              echo 'Already released today in Moscow.'
               exit 0
             fi
           fi
