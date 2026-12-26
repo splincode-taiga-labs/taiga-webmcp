@@ -50,13 +50,23 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
 
       const {ids} = input;
 
-      if (!Array.isArray(ids) || ids.length > maxSelection) {
+      if (!Array.isArray(ids)) {
+        return tuiWebMcpTextResult('Invalid selection IDs', true);
+      }
+
+      const length = ids.length;
+
+      if (!Number.isSafeInteger(length) || length < 0 || length > maxSelection) {
         return tuiWebMcpTextResult('Invalid selection IDs', true);
       }
 
       const selectedIds: string[] = [];
 
-      for (const id of ids) {
+      // Direct callers can override the iterator or supply sparse/accessor-backed
+      // arrays. Validate the same bounded, dense indexed values as JSON input.
+      for (let index = 0; index < length; index++) {
+        const id: unknown = Object.getOwnPropertyDescriptor(ids, index)?.value;
+
         if (
           typeof id !== 'string' ||
           !id ||

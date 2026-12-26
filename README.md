@@ -51,7 +51,7 @@ This repository uses Prettier 3.9.10 for TypeScript, Angular templates, JSON, CS
 - `tuiWebMcpPaginationTool({name, description, pageSizes, getTotal, setPagination})`: validates zero-based page indices and allowed sizes against the current item count.
 - `tuiWebMcpTextResult(text, isError?)`: creates a text tool response.
 
-Both selection helpers accept an optional `maxIdLength` in Unicode code points. Overlong IDs are rejected before the host options are read; when unset, no ID length limit is applied.
+Both selection helpers accept an optional `maxIdLength` in Unicode code points. Overlong IDs are rejected before the host options are read; when unset, no ID length limit is applied. Direct multiselection calls use dense own indexed array values rather than custom iterators; sparse or accessor-backed entries are rejected before the host options are read.
 
 Example:
 

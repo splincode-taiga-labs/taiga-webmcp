@@ -93,6 +93,49 @@ describe('WebMCP runtime input shapes', () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  it('uses the bounded indexed values of a direct multiselection array, not its iterator', async () => {
+    const select = vi.fn();
+    const options = vi.fn(() => [
+      {id: 'one', label: 'One'},
+      {id: 'two', label: 'Two'},
+    ]);
+    const tool = tuiWebMcpMultiSelectionTool({...config, maxSelection: 1, options, select});
+    const ids = ['one'];
+    const iterator = vi.fn(function* () {
+      yield 'one';
+      yield 'two';
+    });
+
+    Object.defineProperty(ids, Symbol.iterator, {value: iterator});
+
+    expect((await tool.execute({ids})).isError).toBeUndefined();
+    expect(select).toHaveBeenCalledExactlyOnceWith(['one'], undefined);
+    expect(iterator).not.toHaveBeenCalled();
+  });
+
+  it('rejects holes and accessor elements before reading options or mutating state', async () => {
+    const select = vi.fn();
+    const options = vi.fn(() => [{id: 'one', label: 'One'}]);
+    const tool = tuiWebMcpMultiSelectionTool({...config, options, select});
+    const inherited = new Array<string>(1);
+    const prototype = Object.create(Array.prototype, {0: {value: 'one'}}) as object;
+    const accessor = ['one'];
+    const getId = vi.fn(() => 'one');
+
+    Object.setPrototypeOf(inherited, prototype);
+    Object.defineProperty(accessor, 0, {get: getId});
+
+    for (const ids of [new Array<string>(1), inherited, accessor]) {
+      expect((await tool.execute({ids})).isError).toBe(true);
+    }
+
+    expect(getId).not.toHaveBeenCalled();
+    expect(options).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
+    expect((await tool.execute({ids: Object.freeze(['one'])})).isError).toBeUndefined();
+    expect(select).toHaveBeenCalledExactlyOnceWith(['one'], undefined);
+  });
+
   it('counts Unicode code points consistently with the filter JSON Schema', async () => {
     const setQuery = vi.fn();
     const tool = tuiWebMcpFilterTool({...config, maxLength: 1, setQuery});
