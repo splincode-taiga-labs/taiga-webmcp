@@ -125,6 +125,8 @@ The next release requires Angular `^22.2.0`. See the [compatibility policy](docs
 
 ## Releases
 
+Automatic releases run Monday–Friday from 06:00 Moscow time (with weekday retries). The candidate selection and external release clock also check the Moscow weekday at execution time, so a delayed automatic run cannot select a new candidate on Saturday or Sunday. Explicit manual releases and manual plan-only dispatches without the `daily` flag remain available on weekends.
+
 Publish a GitHub Release from `main` using a tag such as `v0.1.0`. The [publish workflow](.github/workflows/publish.yml) uses the tag as the library version, runs unit tests, builds and checks the npm package in an isolated Angular consumer, then publishes `dist/webmcp` via npm Trusted Publishing (OIDC). Stable versions use the `latest` dist-tag; prereleases such as `v0.2.0-beta.1` use `next`.
 
 ### One-time setup
