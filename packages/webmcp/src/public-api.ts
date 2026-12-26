@@ -6,15 +6,15 @@ export {tuiWebMcpSortTool} from './tools/sort.tool';
 export {tuiWebMcpPaginationTool} from './tools/pagination.tool';
 export {tuiWebMcpTextResult} from './tools/result';
 export type {
-  TuiWebMcpFilterOptions,
-  TuiWebMcpSelectionOption,
-  TuiWebMcpSelectionOptions,
-  TuiWebMcpMultiSelectionOptions,
-  TuiWebMcpReadOptions,
-  TuiWebMcpResult,
-  TuiWebMcpSortDirection,
-  TuiWebMcpSortState,
-  TuiWebMcpSortOptions,
-  TuiWebMcpPaginationState,
-  TuiWebMcpPaginationOptions,
+    TuiWebMcpFilterOptions,
+    TuiWebMcpSelectionOption,
+    TuiWebMcpSelectionOptions,
+    TuiWebMcpMultiSelectionOptions,
+    TuiWebMcpReadOptions,
+    TuiWebMcpResult,
+    TuiWebMcpSortDirection,
+    TuiWebMcpSortState,
+    TuiWebMcpSortOptions,
+    TuiWebMcpPaginationState,
+    TuiWebMcpPaginationOptions,
 } from './tools/types';

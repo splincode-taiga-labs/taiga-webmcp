@@ -5,55 +5,58 @@ import type {TuiWebMcpSelectionOptions} from './types';
 
 /** Select a stable ID that is currently allowed, not a potentially ambiguous label. */
 export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
-  const maxIdLength = config.maxIdLength;
+    const maxIdLength = config.maxIdLength;
 
-  if (maxIdLength !== undefined && (!Number.isSafeInteger(maxIdLength) || maxIdLength < 1)) {
-    throw new RangeError('maxIdLength must be a positive safe integer');
-  }
+    if (
+        maxIdLength !== undefined &&
+        (!Number.isSafeInteger(maxIdLength) || maxIdLength < 1)
+    ) {
+        throw new RangeError('maxIdLength must be a positive safe integer');
+    }
 
-  const idSchema = {
-    type: 'string',
-    minLength: 1,
-    ...(maxIdLength === undefined ? {} : {maxLength: maxIdLength}),
-  } as const;
+    const idSchema = {
+        type: 'string',
+        minLength: 1,
+        ...(maxIdLength === undefined ? {} : {maxLength: maxIdLength}),
+    } as const;
 
-  return {
-    name: config.name,
-    description: config.description,
-    annotations: {readOnlyHint: false, untrustedContentHint: true},
-    inputSchema: {
-      type: 'object',
-      properties: {id: idSchema},
-      required: ['id'],
-      additionalProperties: false,
-    } as const,
-    execute: runTool((input, signal) => {
-      if (!hasExactInputKeys(input, ['id'])) {
-        return tuiWebMcpTextResult('Invalid tool arguments', true);
-      }
+    return {
+        name: config.name,
+        description: config.description,
+        annotations: {readOnlyHint: false, untrustedContentHint: true},
+        inputSchema: {
+            type: 'object',
+            properties: {id: idSchema},
+            required: ['id'],
+            additionalProperties: false,
+        } as const,
+        execute: runTool((input, signal) => {
+            if (!hasExactInputKeys(input, ['id'])) {
+                return tuiWebMcpTextResult('Invalid tool arguments', true);
+            }
 
-      const {id} = input;
+            const {id} = input;
 
-      if (
-        typeof id !== 'string' ||
-        !id ||
-        (maxIdLength !== undefined && exceedsMaxLength(id, maxIdLength))
-      ) {
-        return tuiWebMcpTextResult('Invalid selection ID', true);
-      }
+            if (
+                typeof id !== 'string' ||
+                !id ||
+                (maxIdLength !== undefined && exceedsMaxLength(id, maxIdLength))
+            ) {
+                return tuiWebMcpTextResult('Invalid selection ID', true);
+            }
 
-      const matches = config.options().filter((item) => item.id === id);
-      const [option] = matches;
+            const matches = config.options().filter((item) => item.id === id);
+            const [option] = matches;
 
-      if (!option || matches.length !== 1) {
-        return tuiWebMcpTextResult('Selection is not available', true);
-      }
+            if (!option || matches.length !== 1) {
+                return tuiWebMcpTextResult('Selection is not available', true);
+            }
 
-      return resolveToolValue(
-        () => config.select(option.id, signal),
-        () => tuiWebMcpTextResult('Selected: ' + option.label),
-        signal,
-      );
-    }),
-  };
+            return resolveToolValue(
+                () => config.select(option.id, signal),
+                () => tuiWebMcpTextResult('Selected: ' + option.label),
+                signal,
+            );
+        }),
+    };
 }

@@ -8,96 +8,99 @@ import type {TuiWebMcpMultiSelectionOptions} from './types';
  * All IDs must be currently allowed: invalid selections never partially apply.
  */
 export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptions) {
-  const maxSelection = config.maxSelection ?? 100;
+    const maxSelection = config.maxSelection ?? 100;
 
-  if (!Number.isSafeInteger(maxSelection) || maxSelection < 1) {
-    throw new RangeError('maxSelection must be a positive safe integer');
-  }
+    if (!Number.isSafeInteger(maxSelection) || maxSelection < 1) {
+        throw new RangeError('maxSelection must be a positive safe integer');
+    }
 
-  const maxIdLength = config.maxIdLength;
+    const maxIdLength = config.maxIdLength;
 
-  if (maxIdLength !== undefined && (!Number.isSafeInteger(maxIdLength) || maxIdLength < 1)) {
-    throw new RangeError('maxIdLength must be a positive safe integer');
-  }
+    if (
+        maxIdLength !== undefined &&
+        (!Number.isSafeInteger(maxIdLength) || maxIdLength < 1)
+    ) {
+        throw new RangeError('maxIdLength must be a positive safe integer');
+    }
 
-  const idSchema = {
-    type: 'string',
-    minLength: 1,
-    ...(maxIdLength === undefined ? {} : {maxLength: maxIdLength}),
-  } as const;
+    const idSchema = {
+        type: 'string',
+        minLength: 1,
+        ...(maxIdLength === undefined ? {} : {maxLength: maxIdLength}),
+    } as const;
 
-  return {
-    name: config.name,
-    description: config.description,
-    annotations: {readOnlyHint: false},
-    inputSchema: {
-      type: 'object',
-      properties: {
-        ids: {
-          type: 'array',
-          items: idSchema,
-          uniqueItems: true,
-          maxItems: maxSelection,
-        },
-      },
-      required: ['ids'],
-      additionalProperties: false,
-    } as const,
-    execute: runTool((input, signal) => {
-      if (!hasExactInputKeys(input, ['ids'])) {
-        return tuiWebMcpTextResult('Invalid tool arguments', true);
-      }
+    return {
+        name: config.name,
+        description: config.description,
+        annotations: {readOnlyHint: false},
+        inputSchema: {
+            type: 'object',
+            properties: {
+                ids: {
+                    type: 'array',
+                    items: idSchema,
+                    uniqueItems: true,
+                    maxItems: maxSelection,
+                },
+            },
+            required: ['ids'],
+            additionalProperties: false,
+        } as const,
+        execute: runTool((input, signal) => {
+            if (!hasExactInputKeys(input, ['ids'])) {
+                return tuiWebMcpTextResult('Invalid tool arguments', true);
+            }
 
-      const {ids} = input;
+            const {ids} = input;
 
-      if (!Array.isArray(ids)) {
-        return tuiWebMcpTextResult('Invalid selection IDs', true);
-      }
+            if (!Array.isArray(ids)) {
+                return tuiWebMcpTextResult('Invalid selection IDs', true);
+            }
 
-      const length = ids.length;
+            const length = ids.length;
 
-      if (!Number.isSafeInteger(length) || length < 0 || length > maxSelection) {
-        return tuiWebMcpTextResult('Invalid selection IDs', true);
-      }
+            if (!Number.isSafeInteger(length) || length < 0 || length > maxSelection) {
+                return tuiWebMcpTextResult('Invalid selection IDs', true);
+            }
 
-      const selectedIds: string[] = [];
+            const selectedIds: string[] = [];
 
-      // Direct callers can override the iterator or supply sparse/accessor-backed
-      // arrays. Validate the same bounded, dense indexed values as JSON input.
-      for (let index = 0; index < length; index++) {
-        const id: unknown = Object.getOwnPropertyDescriptor(ids, index)?.value;
+            // Direct callers can override the iterator or supply sparse/accessor-backed
+            // arrays. Validate the same bounded, dense indexed values as JSON input.
+            for (let index = 0; index < length; index++) {
+                const id: unknown = Object.getOwnPropertyDescriptor(ids, index)?.value;
 
-        if (
-          typeof id !== 'string' ||
-          !id ||
-          (maxIdLength !== undefined && exceedsMaxLength(id, maxIdLength))
-        ) {
-          return tuiWebMcpTextResult('Invalid selection IDs', true);
-        }
+                if (
+                    typeof id !== 'string' ||
+                    !id ||
+                    (maxIdLength !== undefined && exceedsMaxLength(id, maxIdLength))
+                ) {
+                    return tuiWebMcpTextResult('Invalid selection IDs', true);
+                }
 
-        selectedIds.push(id);
-      }
+                selectedIds.push(id);
+            }
 
-      if (new Set(selectedIds).size !== selectedIds.length) {
-        return tuiWebMcpTextResult('Duplicate selection IDs', true);
-      }
+            if (new Set(selectedIds).size !== selectedIds.length) {
+                return tuiWebMcpTextResult('Duplicate selection IDs', true);
+            }
 
-      const options = config.options();
-      const allowedIds = new Set(options.map(({id}) => id));
+            const options = config.options();
+            const allowedIds = new Set(options.map(({id}) => id));
 
-      if (
-        allowedIds.size !== options.length ||
-        options.some(({id}) => !id) ||
-        selectedIds.some((id) => !allowedIds.has(id))
-      ) {
-        return tuiWebMcpTextResult('Selection is not available', true);
-      }
+            if (
+                allowedIds.size !== options.length ||
+                options.some(({id}) => !id) ||
+                selectedIds.some((id) => !allowedIds.has(id))
+            ) {
+                return tuiWebMcpTextResult('Selection is not available', true);
+            }
 
-      return resolveToolValue(
-        () => config.select(selectedIds, signal),
-        () => tuiWebMcpTextResult(`Selected ${selectedIds.length} items`),
-        signal,
-      );
-    }),
-  };
+            return resolveToolValue(
+                () => config.select(selectedIds, signal),
+                () => tuiWebMcpTextResult(`Selected ${selectedIds.length} items`),
+                signal,
+            );
+        }),
+    };
 }

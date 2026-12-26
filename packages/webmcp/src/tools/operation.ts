@@ -6,57 +6,59 @@ import type {TuiWebMcpResult} from './types';
 export type ToolResult = TuiWebMcpResult | Promise<TuiWebMcpResult>;
 
 function failure(signal?: AbortSignal): TuiWebMcpResult {
-  return signal?.aborted
-    ? tuiWebMcpTextResult('Tool operation canceled', true)
-    : tuiWebMcpTextResult('Tool operation failed', true);
+    return signal?.aborted
+        ? tuiWebMcpTextResult('Tool operation canceled', true)
+        : tuiWebMcpTextResult('Tool operation failed', true);
 }
 
 /** Keep the initial callback invocation in Angular's synchronous injection context. */
 export function runTool(
-  execute: (input: unknown, signal: AbortSignal | undefined) => ToolResult,
+    execute: (input: unknown, signal: AbortSignal | undefined) => ToolResult,
 ): (input?: unknown, client?: WebMcpClient) => ToolResult {
-  return (input, client) => {
-    const signal = client?.signal;
+    return (input, client) => {
+        const signal = client?.signal;
 
-    if (signal?.aborted) {
-      return failure(signal);
-    }
+        if (signal?.aborted) {
+            return failure(signal);
+        }
 
-    try {
-      const result = execute(input, signal);
-      const finish = (value: TuiWebMcpResult) => (signal?.aborted ? failure(signal) : value);
+        try {
+            const result = execute(input, signal);
+            const finish = (value: TuiWebMcpResult) =>
+                signal?.aborted ? failure(signal) : value;
 
-      return result instanceof Promise
-        ? result.then(finish, () => failure(signal))
-        : finish(result);
-    } catch {
-      return failure(signal);
-    }
-  };
+            return result instanceof Promise
+                ? result.then(finish, () => failure(signal))
+                : finish(result);
+        } catch {
+            return failure(signal);
+        }
+    };
 }
 
 /** Acknowledge a mutation or serialize a snapshot only once its callback completes. */
 export function resolveToolValue(
-  read: () => unknown,
-  complete: (value: unknown) => TuiWebMcpResult,
-  signal?: AbortSignal,
+    read: () => unknown,
+    complete: (value: unknown) => TuiWebMcpResult,
+    signal?: AbortSignal,
 ): ToolResult {
-  // A synchronous validation callback can abort the operation before mutation.
-  if (signal?.aborted) {
-    return failure(signal);
-  }
+    // A synchronous validation callback can abort the operation before mutation.
+    if (signal?.aborted) {
+        return failure(signal);
+    }
 
-  const value = read();
-  const finish = (resolved: unknown) => (signal?.aborted ? failure(signal) : complete(resolved));
+    const value = read();
+    const finish = (resolved: unknown) =>
+        signal?.aborted ? failure(signal) : complete(resolved);
 
-  if (
-    value !== null &&
-    (typeof value === 'object' || typeof value === 'function') &&
-    'then' in value &&
-    typeof value.then === 'function'
-  ) {
-    return Promise.resolve(value).then(finish);
-  }
+    if (
+        value !== null &&
+        (typeof value === 'object' || typeof value === 'function') &&
+        'then' in value &&
+        typeof value.then === 'function'
+    ) {
+        return Promise.resolve(value).then(finish);
+    }
 
-  return finish(value);
+    return finish(value);
 }

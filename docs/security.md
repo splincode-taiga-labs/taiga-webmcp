@@ -18,17 +18,17 @@ Never return entire services, domain entities, tokens, private notes or arbitrar
 
 ```ts
 const readEmployees = tuiWebMcpReadTool({
-  name: 'readEmployees',
-  description: 'Read employee names visible to the current user.',
-  read: async (signal) => {
-    const api = inject(EmployeesApi);
+    name: 'readEmployees',
+    description: 'Read employee names visible to the current user.',
+    read: async (signal) => {
+        const api = inject(EmployeesApi);
 
-    // The endpoint must authorize access for the current authenticated user.
-    const employees = await api.getVisibleEmployees(signal);
+        // The endpoint must authorize access for the current authenticated user.
+        const employees = await api.getVisibleEmployees(signal);
 
-    return employees.map(({id, name}) => ({id, name}));
-  },
-  maxBytes: 16_384,
+        return employees.map(({id, name}) => ({id, name}));
+    },
+    maxBytes: 16_384,
 });
 ```
 
@@ -40,25 +40,25 @@ For local filtering, sorting and pagination, the callback generally updates UI s
 
 ```ts
 const selection = tuiWebMcpSelectionTool({
-  name: 'chooseEmployee',
-  description: 'Choose an employee after explicit user confirmation.',
-  options: () => inject(EmployeesState).allowedOptions(),
-  select: async (id, signal) => {
-    const confirmation = inject(ConfirmationService);
-    const api = inject(EmployeesApi);
+    name: 'chooseEmployee',
+    description: 'Choose an employee after explicit user confirmation.',
+    options: () => inject(EmployeesState).allowedOptions(),
+    select: async (id, signal) => {
+        const confirmation = inject(ConfirmationService);
+        const api = inject(EmployeesApi);
 
-    if (!(await confirmation.requestEmployeeSelection(id, signal))) {
-      throw new Error('Selection not confirmed');
-    }
+        if (!(await confirmation.requestEmployeeSelection(id, signal))) {
+            throw new Error('Selection not confirmed');
+        }
 
-    signal?.throwIfAborted();
-    await api.confirmSelection(id, signal);
-  },
+        signal?.throwIfAborted();
+        await api.confirmSelection(id, signal);
+    },
 });
 
 const confirmedSelection = {
-  ...selection,
-  annotations: {...selection.annotations, consequentialHint: true},
+    ...selection,
+    annotations: {...selection.annotations, consequentialHint: true},
 };
 ```
 
