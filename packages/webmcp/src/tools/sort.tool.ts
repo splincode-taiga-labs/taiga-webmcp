@@ -5,49 +5,49 @@ import type {TuiWebMcpSortOptions} from './types';
 
 /** Changes a table's sort state using only application-approved columns. */
 export function tuiWebMcpSortTool(config: TuiWebMcpSortOptions) {
-  const columns = [...config.columns];
+    const columns = [...config.columns];
 
-  if (
-    !columns.length ||
-    columns.some((column) => !column) ||
-    new Set(columns).size !== columns.length
-  ) {
-    throw new Error('columns must contain unique, non-empty names');
-  }
+    if (
+        !columns.length ||
+        columns.some((column) => !column) ||
+        new Set(columns).size !== columns.length
+    ) {
+        throw new Error('columns must contain unique, non-empty names');
+    }
 
-  return {
-    name: config.name,
-    description: config.description,
-    annotations: {readOnlyHint: false},
-    inputSchema: {
-      type: 'object',
-      properties: {
-        column: {type: 'string', enum: columns.slice()},
-        direction: {type: 'string', enum: ['asc', 'desc']},
-      },
-      required: ['column', 'direction'],
-      additionalProperties: false,
-    } as const,
-    execute: runTool((input, signal) => {
-      if (!hasExactInputKeys(input, ['column', 'direction'])) {
-        return tuiWebMcpTextResult('Invalid tool arguments', true);
-      }
+    return {
+        name: config.name,
+        description: config.description,
+        annotations: {readOnlyHint: false},
+        inputSchema: {
+            type: 'object',
+            properties: {
+                column: {type: 'string', enum: columns.slice()},
+                direction: {type: 'string', enum: ['asc', 'desc']},
+            },
+            required: ['column', 'direction'],
+            additionalProperties: false,
+        } as const,
+        execute: runTool((input, signal) => {
+            if (!hasExactInputKeys(input, ['column', 'direction'])) {
+                return tuiWebMcpTextResult('Invalid tool arguments', true);
+            }
 
-      const {column, direction} = input;
+            const {column, direction} = input;
 
-      if (
-        typeof column !== 'string' ||
-        !columns.includes(column) ||
-        (direction !== 'asc' && direction !== 'desc')
-      ) {
-        return tuiWebMcpTextResult('Invalid sort column or direction', true);
-      }
+            if (
+                typeof column !== 'string' ||
+                !columns.includes(column) ||
+                (direction !== 'asc' && direction !== 'desc')
+            ) {
+                return tuiWebMcpTextResult('Invalid sort column or direction', true);
+            }
 
-      return resolveToolValue(
-        () => config.setSort({column, direction}, signal),
-        () => tuiWebMcpTextResult(`Sorted by ${column} (${direction})`),
-        signal,
-      );
-    }),
-  };
+            return resolveToolValue(
+                () => config.setSort({column, direction}, signal),
+                () => tuiWebMcpTextResult(`Sorted by ${column} (${direction})`),
+                signal,
+            );
+        }),
+    };
 }

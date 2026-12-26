@@ -13,21 +13,25 @@ Use semantic tools for filtering, sorting, selection, pagination, and read-only 
 Register a tool in the application providers and bind your existing UI to the same signal:
 
 ```ts
-import {type ApplicationConfig, provideExperimentalWebMcpTools, signal} from '@angular/core';
+import {
+    type ApplicationConfig,
+    provideExperimentalWebMcpTools,
+    signal,
+} from '@angular/core';
 import {tuiWebMcpFilterTool} from '@taiga-ui-labs/webmcp';
 
 export const query = signal('');
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideExperimentalWebMcpTools([
-      tuiWebMcpFilterTool({
-        name: 'filterEmployees',
-        description: 'Filter employees by name.',
-        setQuery: (value) => query.set(value),
-      }),
-    ]),
-  ],
+    providers: [
+        provideExperimentalWebMcpTools([
+            tuiWebMcpFilterTool({
+                name: 'filterEmployees',
+                description: 'Filter employees by name.',
+                setQuery: (value) => query.set(value),
+            }),
+        ]),
+    ],
 };
 ```
 

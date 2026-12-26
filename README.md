@@ -60,13 +60,13 @@ import {inject, provideExperimentalWebMcpTools} from '@angular/core';
 import {tuiWebMcpFilterTool} from '@taiga-ui-labs/webmcp';
 
 export const providers = [
-  provideExperimentalWebMcpTools([
-    tuiWebMcpFilterTool({
-      name: 'filterEmployees',
-      description: 'Filter the employee list by name.',
-      setQuery: (query) => inject(EmployeesState).query.set(query),
-    }),
-  ]),
+    provideExperimentalWebMcpTools([
+        tuiWebMcpFilterTool({
+            name: 'filterEmployees',
+            description: 'Filter the employee list by name.',
+            setQuery: (query) => inject(EmployeesState).query.set(query),
+        }),
+    ]),
 ];
 ```
 

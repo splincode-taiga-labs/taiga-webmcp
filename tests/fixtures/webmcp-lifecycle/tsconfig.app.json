@@ -1,5 +1,7 @@
 {
-  "extends": "../../../tsconfig.json",
-  "compilerOptions": {"types": []},
-  "files": ["main.ts"]
+    "extends": "../../../tsconfig.json",
+    "compilerOptions": {
+        "types": []
+    },
+    "files": ["main.ts"]
 }

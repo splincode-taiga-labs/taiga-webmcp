@@ -1,83 +1,83 @@
 {
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
-  "newProjectRoot": "packages",
-  "projects": {
-    "demo": {
-      "projectType": "application",
-      "root": "apps/demo",
-      "sourceRoot": "apps/demo/src",
-      "prefix": "app",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "outputPath": "dist/demo",
-            "index": "apps/demo/src/index.html",
-            "browser": "apps/demo/src/main.ts",
-            "polyfills": [],
-            "tsConfig": "apps/demo/tsconfig.app.json",
-            "styles": [
-              "node_modules/@taiga-ui/styles/taiga-ui-theme.less",
-              "node_modules/@taiga-ui/styles/taiga-ui-fonts.less",
-              "node_modules/@taiga-ui/legacy/styles/taiga-ui-global.less",
-              "apps/demo/src/styles.css"
-            ],
-            "baseHref": "./",
-            "assets": [
-              {
-                "glob": "**/*.svg",
-                "input": "node_modules/@taiga-ui/icons/src",
-                "output": "assets/taiga-ui/icons"
-              },
-              {
-                "glob": "*.svg",
-                "input": "apps/demo/public",
-                "output": "assets"
-              }
-            ]
-          },
-          "configurations": {
-            "production": {
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "sourceMap": true
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "newProjectRoot": "packages",
+    "projects": {
+        "demo": {
+            "projectType": "application",
+            "root": "apps/demo",
+            "sourceRoot": "apps/demo/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "outputPath": "dist/demo",
+                        "index": "apps/demo/src/index.html",
+                        "browser": "apps/demo/src/main.ts",
+                        "polyfills": [],
+                        "tsConfig": "apps/demo/tsconfig.app.json",
+                        "styles": [
+                            "node_modules/@taiga-ui/styles/taiga-ui-theme.less",
+                            "node_modules/@taiga-ui/styles/taiga-ui-fonts.less",
+                            "node_modules/@taiga-ui/legacy/styles/taiga-ui-global.less",
+                            "apps/demo/src/styles.css"
+                        ],
+                        "baseHref": "./",
+                        "assets": [
+                            {
+                                "glob": "**/*.svg",
+                                "input": "node_modules/@taiga-ui/icons/src",
+                                "output": "assets/taiga-ui/icons"
+                            },
+                            {
+                                "glob": "*.svg",
+                                "input": "apps/demo/public",
+                                "output": "assets"
+                            }
+                        ]
+                    },
+                    "configurations": {
+                        "production": {
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "sourceMap": true
+                        }
+                    }
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "demo:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "demo:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
             }
-          }
         },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "configurations": {
-            "production": {
-              "buildTarget": "demo:build:production"
-            },
-            "development": {
-              "buildTarget": "demo:build:development"
+        "webmcp-lifecycle-fixture": {
+            "projectType": "application",
+            "root": "tests/fixtures/webmcp-lifecycle",
+            "sourceRoot": "tests/fixtures/webmcp-lifecycle",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "outputPath": "dist/webmcp-lifecycle-fixture",
+                        "index": "tests/fixtures/webmcp-lifecycle/index.html",
+                        "browser": "tests/fixtures/webmcp-lifecycle/main.ts",
+                        "tsConfig": "tests/fixtures/webmcp-lifecycle/tsconfig.app.json",
+                        "baseHref": "./"
+                    }
+                }
             }
-          },
-          "defaultConfiguration": "development"
         }
-      }
-    },
-    "webmcp-lifecycle-fixture": {
-      "projectType": "application",
-      "root": "tests/fixtures/webmcp-lifecycle",
-      "sourceRoot": "tests/fixtures/webmcp-lifecycle",
-      "prefix": "app",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "outputPath": "dist/webmcp-lifecycle-fixture",
-            "index": "tests/fixtures/webmcp-lifecycle/index.html",
-            "browser": "tests/fixtures/webmcp-lifecycle/main.ts",
-            "tsConfig": "tests/fixtures/webmcp-lifecycle/tsconfig.app.json",
-            "baseHref": "./"
-          }
-        }
-      }
     }
-  }
 }
