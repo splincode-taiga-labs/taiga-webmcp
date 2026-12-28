@@ -71,6 +71,56 @@ describe('WebMCP runtime input shapes', () => {
         expect(mutate).toHaveBeenCalledTimes(tools.length);
     });
 
+    it('rejects accessors without evaluating the getter', async () => {
+        const setQuery = vi.fn();
+        const getQuery = vi.fn(() => 'Ada');
+        const filter = tuiWebMcpFilterTool({...config, setQuery});
+        const accessor = Object.defineProperty({}, 'query', {
+            enumerable: true,
+            get: getQuery,
+        });
+
+        expect((await filter.execute(accessor)).isError).toBe(true);
+        expect(getQuery).not.toHaveBeenCalled();
+        expect(setQuery).not.toHaveBeenCalled();
+    });
+
+    it('rejects hidden and symbol keys before executing callbacks', async () => {
+        const setQuery = vi.fn();
+        const read = vi.fn(() => ({count: 1}));
+        const filter = tuiWebMcpFilterTool({...config, setQuery});
+        const snapshot = tuiWebMcpReadTool({...config, read});
+        const hidden = Object.defineProperty({query: 'Ada'}, 'unexpected', {
+            value: true,
+        });
+        const symbol = {query: 'Ada', [Symbol('unexpected')]: true};
+        const hiddenQuery = Object.defineProperty({}, 'query', {value: 'Ada'});
+
+        for (const input of [hidden, symbol, hiddenQuery]) {
+            expect((await filter.execute(input)).isError).toBe(true);
+        }
+
+        expect(
+            (await snapshot.execute(Object.defineProperty({}, 'hidden', {value: 1})))
+                .isError,
+        ).toBe(true);
+        expect(setQuery).not.toHaveBeenCalled();
+        expect(read).not.toHaveBeenCalled();
+    });
+
+    it('accepts frozen and null-prototype data objects', async () => {
+        const setQuery = vi.fn();
+        const filter = tuiWebMcpFilterTool({...config, setQuery});
+        const query = Object.assign(Object.create(null) as object, {query: 'Ada'});
+
+        expect((await filter.execute(query)).isError).toBeUndefined();
+        expect(
+            (await filter.execute(Object.freeze({query: 'Grace'}))).isError,
+        ).toBeUndefined();
+        expect(setQuery).toHaveBeenNthCalledWith(1, 'Ada', undefined);
+        expect(setQuery).toHaveBeenNthCalledWith(2, 'Grace', undefined);
+    });
+
     it('rejects missing required fields with the correct key count', async () => {
         const setSort = vi.fn();
         const tool = tuiWebMcpSortTool({...config, columns: ['name'], setSort});
