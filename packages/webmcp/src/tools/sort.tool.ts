@@ -1,4 +1,4 @@
-import {hasExactInputKeys} from './input';
+import {readExactInput} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpSortOptions} from './types';
@@ -29,11 +29,13 @@ export function tuiWebMcpSortTool(config: TuiWebMcpSortOptions) {
             additionalProperties: false,
         } as const,
         execute: runTool((input, signal) => {
-            if (!hasExactInputKeys(input, ['column', 'direction'])) {
+            const args = readExactInput(input, ['column', 'direction']);
+
+            if (!args) {
                 return tuiWebMcpTextResult('Invalid tool arguments', true);
             }
 
-            const {column, direction} = input;
+            const {column, direction} = args;
 
             if (
                 typeof column !== 'string' ||

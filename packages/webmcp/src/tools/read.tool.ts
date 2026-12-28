@@ -1,4 +1,4 @@
-import {hasExactInputKeys} from './input';
+import {readExactInput} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpReadOptions} from './types';
@@ -21,7 +21,7 @@ export function tuiWebMcpReadTool(config: TuiWebMcpReadOptions) {
             additionalProperties: false,
         } as const,
         execute: runTool((input = {}, signal) => {
-            if (!hasExactInputKeys(input, [])) {
+            if (!readExactInput(input, [])) {
                 return tuiWebMcpTextResult('Invalid tool arguments', true);
             }
 

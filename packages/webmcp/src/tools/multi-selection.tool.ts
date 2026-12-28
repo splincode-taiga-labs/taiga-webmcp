@@ -1,4 +1,4 @@
-import {exceedsMaxLength, hasExactInputKeys} from './input';
+import {exceedsMaxLength, readExactInput} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpMultiSelectionOptions} from './types';
@@ -47,19 +47,26 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
             additionalProperties: false,
         } as const,
         execute: runTool((input, signal) => {
-            if (!hasExactInputKeys(input, ['ids'])) {
+            const args = readExactInput(input, ['ids']);
+
+            if (!args) {
                 return tuiWebMcpTextResult('Invalid tool arguments', true);
             }
 
-            const {ids} = input;
+            const {ids} = args;
 
             if (!Array.isArray(ids)) {
                 return tuiWebMcpTextResult('Invalid selection IDs', true);
             }
 
-            const length = ids.length;
+            const length: unknown = Object.getOwnPropertyDescriptor(ids, 'length')?.value;
 
-            if (!Number.isSafeInteger(length) || length < 0 || length > maxSelection) {
+            if (
+                typeof length !== 'number' ||
+                !Number.isSafeInteger(length) ||
+                length < 0 ||
+                length > maxSelection
+            ) {
                 return tuiWebMcpTextResult('Invalid selection IDs', true);
             }
 
