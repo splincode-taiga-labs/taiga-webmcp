@@ -74,6 +74,45 @@ describe('WebMCP callback completion', () => {
         );
     });
 
+    it('reads a lazy PromiseLike callback once and waits for its completion', async () => {
+        let release!: () => void;
+        const pending = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        const getThen = vi.fn(() => pending.then.bind(pending));
+        const lazy = Object.defineProperty({} as PromiseLike<void>, 'then', {
+            get: getThen,
+        });
+        const tool = tuiWebMcpFilterTool({...config, setQuery: () => lazy});
+        const done = vi.fn();
+        const result = Promise.resolve(tool.execute({query: 'Ada'})).then(done);
+
+        await Promise.resolve();
+        expect(done).not.toHaveBeenCalled();
+        release();
+        await result;
+        expect(done).toHaveBeenCalledExactlyOnceWith({
+            content: [{type: 'text', text: 'Filter updated'}],
+        });
+        expect(getThen).toHaveBeenCalledOnce();
+    });
+
+    it('awaits a proxied PromiseLike snapshot with a virtual then method', async () => {
+        const pending = Promise.resolve({count: 2});
+        const snapshot = new Proxy(
+            {},
+            {
+                get: (_, key) =>
+                    key === 'then' ? pending.then.bind(pending) : undefined,
+            },
+        );
+        const tool = tuiWebMcpReadTool({...config, read: () => snapshot});
+
+        expect(await tool.execute()).toEqual({
+            content: [{type: 'text', text: '{"count":2}'}],
+        });
+    });
+
     it('sanitizes asynchronous rejections and synchronous throws', async () => {
         const reject = () => Promise.reject(new Error('private data'));
         const fail = () => {

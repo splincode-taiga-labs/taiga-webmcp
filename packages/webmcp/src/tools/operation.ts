@@ -51,13 +51,20 @@ export function resolveToolValue(
     const finish = (resolved: unknown) =>
         signal?.aborted ? failure(signal) : complete(resolved);
 
-    if (
-        value !== null &&
-        (typeof value === 'object' || typeof value === 'function') &&
-        'then' in value &&
-        typeof value.then === 'function'
-    ) {
-        return Promise.resolve(value).then(finish);
+    if (value !== null && (typeof value === 'object' || typeof value === 'function')) {
+        const then: unknown = Reflect.get(value, 'then');
+
+        if (typeof then === 'function') {
+            // Like native Promise resolution, look up then only once and keep its receiver.
+            return Promise.resolve({
+                then: (
+                    resolve: (result: unknown) => void,
+                    reject: (reason: unknown) => void,
+                ) => {
+                    Reflect.apply(then, value, [resolve, reject]);
+                },
+            }).then(finish);
+        }
     }
 
     return finish(value);
