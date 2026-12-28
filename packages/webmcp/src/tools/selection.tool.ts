@@ -1,4 +1,4 @@
-import {exceedsMaxLength, hasExactInputKeys} from './input';
+import {exceedsMaxLength, readExactInput} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpSelectionOptions} from './types';
@@ -31,11 +31,13 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
             additionalProperties: false,
         } as const,
         execute: runTool((input, signal) => {
-            if (!hasExactInputKeys(input, ['id'])) {
+            const args = readExactInput(input, ['id']);
+
+            if (!args) {
                 return tuiWebMcpTextResult('Invalid tool arguments', true);
             }
 
-            const {id} = input;
+            const {id} = args;
 
             if (
                 typeof id !== 'string' ||

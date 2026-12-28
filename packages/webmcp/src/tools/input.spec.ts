@@ -85,6 +85,44 @@ describe('WebMCP runtime input shapes', () => {
         expect(setQuery).not.toHaveBeenCalled();
     });
 
+    it('uses validated data descriptors instead of invoking proxy reads', () => {
+        const setQuery = vi.fn();
+        const get = vi.fn(() => 'different query');
+        const filter = tuiWebMcpFilterTool({...config, setQuery});
+        const args = new Proxy({query: 'Ada'}, {get});
+
+        expect(filter.execute(args)).toEqual({
+            content: [{type: 'text', text: 'Filter updated'}],
+        });
+        expect(get).not.toHaveBeenCalled();
+        expect(setQuery).toHaveBeenCalledExactlyOnceWith('Ada', undefined);
+    });
+
+    it('uses the actual array length when validating a proxied selection', () => {
+        const select = vi.fn();
+        const options = vi.fn(() => [
+            {id: 'one', label: 'One'},
+            {id: 'two', label: 'Two'},
+        ]);
+        const tool = tuiWebMcpMultiSelectionTool({
+            ...config,
+            maxSelection: 1,
+            options,
+            select,
+        });
+        const ids = new Proxy(['one', 'two'], {
+            get: (target, key, receiver): unknown =>
+                key === 'length' ? 1 : Reflect.get(target, key, receiver),
+        });
+
+        expect(tool.execute({ids})).toEqual({
+            content: [{type: 'text', text: 'Invalid selection IDs'}],
+            isError: true,
+        });
+        expect(options).not.toHaveBeenCalled();
+        expect(select).not.toHaveBeenCalled();
+    });
+
     it('rejects hidden and symbol keys before executing callbacks', async () => {
         const setQuery = vi.fn();
         const read = vi.fn(() => ({count: 1}));

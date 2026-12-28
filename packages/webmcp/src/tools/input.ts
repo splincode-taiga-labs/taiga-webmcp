@@ -1,8 +1,8 @@
-/** Validate JSON object shape before reading any tool arguments. */
-export function hasExactInputKeys(
+/** Snapshot the exact JSON data properties without invoking property reads. */
+export function readExactInput(
     input: unknown,
     keys: readonly string[],
-): input is Record<string, unknown> {
+): Record<string, unknown> | null {
     if (
         typeof input !== 'object' ||
         input === null ||
@@ -10,19 +10,31 @@ export function hasExactInputKeys(
         (Object.getPrototypeOf(input) !== Object.prototype &&
             Object.getPrototypeOf(input) !== null)
     ) {
-        return false;
+        return null;
     }
 
     const actualKeys = Reflect.ownKeys(input);
 
-    return (
-        actualKeys.length === keys.length &&
-        keys.every((key) => {
-            const descriptor = Object.getOwnPropertyDescriptor(input, key);
+    if (
+        actualKeys.length !== keys.length ||
+        keys.some((key) => !actualKeys.includes(key))
+    ) {
+        return null;
+    }
 
-            return descriptor?.enumerable === true && 'value' in descriptor;
-        })
-    );
+    const args: Record<string, unknown> = {};
+
+    for (const key of keys) {
+        const descriptor = Object.getOwnPropertyDescriptor(input, key);
+
+        if (!descriptor?.enumerable || !('value' in descriptor)) {
+            return null;
+        }
+
+        args[key] = descriptor.value;
+    }
+
+    return args;
 }
 
 // JSON Schema counts Unicode code points, not UTF-16 code units.

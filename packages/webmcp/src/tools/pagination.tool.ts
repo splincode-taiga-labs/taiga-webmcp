@@ -1,4 +1,4 @@
-import {hasExactInputKeys} from './input';
+import {readExactInput} from './input';
 import {resolveToolValue, runTool} from './operation';
 import {tuiWebMcpTextResult} from './result';
 import type {TuiWebMcpPaginationOptions} from './types';
@@ -29,11 +29,13 @@ export function tuiWebMcpPaginationTool(config: TuiWebMcpPaginationOptions) {
             additionalProperties: false,
         } as const,
         execute: runTool((input, signal) => {
-            if (!hasExactInputKeys(input, ['page', 'size'])) {
+            const args = readExactInput(input, ['page', 'size']);
+
+            if (!args) {
                 return tuiWebMcpTextResult('Invalid tool arguments', true);
             }
 
-            const {page, size} = input;
+            const {page, size} = args;
 
             if (
                 typeof page !== 'number' ||
