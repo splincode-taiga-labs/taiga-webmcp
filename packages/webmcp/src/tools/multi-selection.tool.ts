@@ -92,14 +92,19 @@ export function tuiWebMcpMultiSelectionTool(config: TuiWebMcpMultiSelectionOptio
                 return tuiWebMcpTextResult('Duplicate selection IDs', true);
             }
 
-            const options = config.options();
-            const allowedIds = new Set(options.map(({id}) => id));
+            const allowedIds = new Set<string>();
 
-            if (
-                allowedIds.size !== options.length ||
-                options.some(({id}) => !id) ||
-                selectedIds.some((id) => !allowedIds.has(id))
-            ) {
+            for (const option of config.options()) {
+                const id = option?.id;
+
+                if (typeof id !== 'string' || !id || allowedIds.has(id)) {
+                    return tuiWebMcpTextResult('Selection is not available', true);
+                }
+
+                allowedIds.add(id);
+            }
+
+            if (selectedIds.some((id) => !allowedIds.has(id))) {
                 return tuiWebMcpTextResult('Selection is not available', true);
             }
 
