@@ -13,10 +13,15 @@ export function hasExactInputKeys(
         return false;
     }
 
-    const actualKeys = Object.keys(input);
+    const actualKeys = Reflect.ownKeys(input);
 
     return (
-        actualKeys.length === keys.length && keys.every((key) => actualKeys.includes(key))
+        actualKeys.length === keys.length &&
+        keys.every((key) => {
+            const descriptor = Object.getOwnPropertyDescriptor(input, key);
+
+            return descriptor?.enumerable === true && 'value' in descriptor;
+        })
     );
 }
 
