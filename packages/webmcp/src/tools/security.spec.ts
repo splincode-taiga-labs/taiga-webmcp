@@ -82,6 +82,50 @@ describe('WebMCP safety contract', () => {
         expect(selected).toBe('one');
     });
 
+    it('passes the validated ID without reading a changing option ID again', () => {
+        const select = vi.fn();
+        const getId = vi
+            .fn<() => string>()
+            .mockReturnValueOnce('one')
+            .mockReturnValue('two');
+        const option = {
+            get id(): string {
+                return getId();
+            },
+            label: 'One',
+        };
+        const tool = tuiWebMcpSelectionTool({...config, options: () => [option], select});
+
+        expect(tool.execute({id: 'one'})).toEqual({
+            content: [{type: 'text', text: 'Selected: One'}],
+        });
+        expect(select).toHaveBeenCalledExactlyOnceWith('one', undefined);
+        expect(getId).toHaveBeenCalledOnce();
+    });
+
+    it('captures the selection label before an async mutation invalidates its option', async () => {
+        let available = true;
+        const option = {
+            id: 'one',
+            get label(): string {
+                if (!available) {
+                    throw new Error('Option no longer available');
+                }
+                return 'One';
+            },
+        };
+        const select = vi.fn(async () => {
+            await Promise.resolve();
+            available = false;
+        });
+        const tool = tuiWebMcpSelectionTool({...config, options: () => [option], select});
+
+        expect(await tool.execute({id: 'one'})).toEqual({
+            content: [{type: 'text', text: 'Selected: One'}],
+        });
+        expect(select).toHaveBeenCalledExactlyOnceWith('one', undefined);
+    });
+
     it('does not commit an unconfirmed or unauthorized application operation', async () => {
         const confirm = vi.fn(() => Promise.resolve(false));
         const save = vi.fn(() => Promise.reject(new Error('Private server error')));
