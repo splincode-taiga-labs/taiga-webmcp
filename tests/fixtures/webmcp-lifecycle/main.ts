@@ -23,14 +23,15 @@ import {tuiWebMcpFilterTool} from '@taiga-ui-labs/webmcp';
 class PendingOperation {
     readonly phase = signal<'idle' | 'pending' | 'canceled' | 'completed'>('idle');
     readonly value = signal('');
-    private resume?: () => void;
+    readonly pendingCount = signal(0);
+    private readonly pending: Array<() => void> = [];
 
     async run(query: string, signal?: AbortSignal): Promise<void> {
         this.phase.set('pending');
         await new Promise<void>((resolve) => {
-            this.resume = resolve;
+            this.pending.push(resolve);
+            this.pendingCount.set(this.pending.length);
         });
-        this.resume = undefined;
 
         if (signal?.aborted) {
             this.phase.set('canceled');
@@ -42,7 +43,10 @@ class PendingOperation {
     }
 
     release(): void {
-        this.resume?.();
+        const resume = this.pending.shift();
+
+        this.pendingCount.set(this.pending.length);
+        resume?.();
     }
 }
 
@@ -86,6 +90,7 @@ class InstanceFilter implements OnInit {
         <a routerLink="/pending">Open pending route</a>
         <a routerLink="/">Return home</a>
         <output data-testid="phase">{{ operation.phase() }}</output>
+        <output data-testid="pending-count">{{ operation.pendingCount() }}</output>
         <output data-testid="route-value">{{ operation.value() }}</output>
         <button
             type="button"
