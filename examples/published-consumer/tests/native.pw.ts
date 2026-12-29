@@ -339,6 +339,33 @@ test('native page size changes and manual resizing agree without accepting incom
     expect(await snapshot()).toEqual(resized);
 });
 
+test('repeated native selection requests replace state without duplicating chips', async ({
+    page,
+}) => {
+    await page.goto('/teams');
+    await expect.poll(() => registered(page)).toEqual(TOOLS);
+    const multi = control(page);
+
+    for (const {ids, labels} of [
+        {ids: ['platform', 'design'], labels: ['Platform', 'Design Systems']},
+        {ids: ['operations'], labels: ['Operations']},
+        {ids: [], labels: []},
+    ]) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const result: unknown = await page.webmcp.callTool(
+                SET,
+                {ids},
+                {timeout: 3000},
+            );
+            expect(result).toMatchObject({
+                content: [{type: 'text', text: `Selected ${ids.length} items`}],
+            });
+            await expectSnapshot(page, ids);
+            await expect(multi.chips).toHaveText(labels);
+        }
+    }
+});
+
 test('revoked selected options disappear from UI and snapshot until the route remounts', async ({
     page,
 }) => {
