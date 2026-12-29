@@ -73,3 +73,47 @@ test('two uniquely named component tools isolate state and unregister independen
     await expect(first).toHaveText('');
     await expect(second).toHaveText('still active');
 });
+
+test('a pending call from an earlier route visit cannot affect the next visit', async ({
+    page,
+}) => {
+    await page.goto(fixture);
+    const open = page.getByRole('link', {name: 'Open pending route'});
+    const home = page.getByRole('link', {name: 'Return home'});
+    const release = page.getByRole('button', {name: 'Release pending call'});
+    const phase = page.getByTestId('phase');
+    const state = page.getByTestId('route-value');
+    const names = async () => (await page.webmcp.tools()).map(({name}) => name);
+    const invoke = async (query: string) =>
+        page.webmcp.callTool('filterPendingRoute', {query}).then(
+            (result: unknown) => ({result}),
+            () => ({result: null}),
+        );
+
+    await open.click();
+    await expect.poll(names).toContain('filterPendingRoute');
+    const old = invoke('obsolete');
+    await expect(phase).toHaveText('pending');
+
+    await home.click();
+    await expect.poll(names).not.toContain('filterPendingRoute');
+    await open.click();
+    await expect.poll(names).toContain('filterPendingRoute');
+    const current = invoke('current');
+    await expect(page.getByTestId('pending-count')).toHaveText('2');
+
+    await release.click();
+    await expect(phase).toHaveText('canceled');
+    await expect(state).toHaveText('');
+    const {result} = await old;
+    if (result !== null) {
+        expect(result).toMatchObject({isError: true});
+    }
+
+    await release.click();
+    expect(await current).toMatchObject({
+        result: {content: [{type: 'text', text: 'Filter updated'}]},
+    });
+    await expect(state).toHaveText('current');
+    await expect(page.getByTestId('pending-count')).toHaveText('0');
+});
