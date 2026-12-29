@@ -18,3 +18,9 @@ export type {
     TuiWebMcpPaginationState,
     TuiWebMcpPaginationOptions,
 } from './tools/types';
+export {tuiWebMcpAgentMessageTool} from './tools/agent-message.tool';
+export type {
+    TuiWebMcpAgentMessage,
+    TuiWebMcpAgentMessageOptions,
+    TuiWebMcpAgentReply,
+} from './tools/agent-message.tool';

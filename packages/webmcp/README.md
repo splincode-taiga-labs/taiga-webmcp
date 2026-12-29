@@ -49,4 +49,6 @@ Direct callers should use `await tool.execute(args)` for both synchronous and as
 
 Register descriptors in application or route providers. For route-scoped tools use Angular's `withAutoCleanupInjectors()` and an appropriate route reuse strategy. Tool names must be unique among simultaneously registered tools, including Signal Forms. Do not register the same name in multiple mounted components or overlapping injectors. Angular owns registration and cleanup; the helpers do not cancel operations already in progress.
 
+The optional `tuiWebMcpAgentMessageTool` relays a message and optional opaque conversation ID to an application callback. See the [resumable agent example](https://github.com/splincode-taiga-labs/taiga-webmcp/blob/main/docs/stateful-agent.md). It neither stores conversations nor grants access.
+
 Licensed under Apache-2.0. This is a community project, not an official Taiga UI release.
