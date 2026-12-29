@@ -613,3 +613,56 @@ test('native and manual sorting reset the current page without changing the filt
         ],
     });
 });
+
+test('keyboard and native tools preserve the same accessible table sort state', async ({
+    page,
+}) => {
+    await page.goto('/records');
+    await expect
+        .poll(() => registered(page))
+        .toEqual(['filterRecords', 'paginateRecords', 'readRecords', 'sortRecords']);
+    const table = tuiTable(page.getByRole('table', {name: 'Fictional records'}));
+    const names = table.rows.getByRole('cell').and(page.locator('td:first-child'));
+    const sort = page.getByRole('button', {name: 'Sort by name'});
+    const header = page.getByRole('columnheader', {name: 'Sort by name'});
+    const snapshot = (): Promise<unknown> =>
+        page.webmcp.callTool('readRecords', {}, {timeout: 3000});
+
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    await expect(names).toHaveText(['Ada', 'Bruno']);
+    await page.getByRole('textbox', {name: 'Filter records'}).focus();
+    await page.keyboard.press('Tab');
+    await expect(sort).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(header).toHaveAttribute('aria-sort', 'descending');
+    await expect(names).toHaveText(['Farah', 'Elias']);
+    expect(await snapshot()).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"","direction":"desc","page":0,"size":2,"total":6,"ids":["farah","elias"]}',
+            },
+        ],
+    });
+
+    const result: unknown = await page.webmcp.callTool(
+        'sortRecords',
+        {column: 'name', direction: 'asc'},
+        {timeout: 3000},
+    );
+    expect(result).not.toMatchObject({isError: true});
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    await expect(names).toHaveText(['Ada', 'Bruno']);
+    await expect(sort).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(header).toHaveAttribute('aria-sort', 'descending');
+    await expect(names).toHaveText(['Farah', 'Elias']);
+    expect(await snapshot()).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"","direction":"desc","page":0,"size":2,"total":6,"ids":["farah","elias"]}',
+            },
+        ],
+    });
+});
