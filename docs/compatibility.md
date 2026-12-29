@@ -28,9 +28,11 @@ CI records the installed package versions and actual Chromium version in the wor
 
 The demo reports browser API capability at startup through an accessible status. An available API does not guarantee every tool is registered, usable, or authorized. No production library code enables browser features. The Angular integration checks for the native API and ordinary UI behavior must remain independent of it.
 
-## Next release
+## Release gates
 
-Publish the changes from epic #16 as a 0.2.0 release, not a 0.1.x patch. Direct consumers should await `execute()`, mutation and read callbacks can receive a cancellation signal, and the minimum Angular version increases to 22.2.0. Before publishing, verify both packed-consumer gates and the complete locked-demo browser suite on the release commit.
+Since 0.2.0, direct consumers should await `execute()`, mutation and read callbacks can receive a cancellation signal, and the minimum Angular version is 22.2.0. Before publishing, verify both packed-consumer gates and the complete locked-demo browser suite on the release commit.
+
+The [published consumer](../examples/published-consumer/README.md) records its independent npm package and browser matrix. [Browser compatibility smoke checks](browser-smoke.md) separately cover native Firefox and UI-only WebKit.
 
 References:
 
