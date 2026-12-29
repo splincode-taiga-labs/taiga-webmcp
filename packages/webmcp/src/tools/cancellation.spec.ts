@@ -152,6 +152,54 @@ describe('WebMCP execution cancellation', () => {
         expect(committed).toHaveBeenCalledExactlyOnceWith('Grace');
     });
 
+    it('returns cancellation while an asynchronous read is still pending', async () => {
+        const controller = new AbortController();
+        const serialize = vi.fn(() => ({private: true}));
+        let release!: (value: unknown) => void;
+        const pending = new Promise((resolve) => {
+            release = resolve;
+        });
+        const tool = tuiWebMcpReadTool({...config, read: () => pending});
+        const result = tool.execute({}, {signal: controller.signal});
+
+        controller.abort('private reason');
+        try {
+            expect(
+                await Promise.race([
+                    result,
+                    new Promise((resolve) => setTimeout(() => resolve('pending'), 50)),
+                ]),
+            ).toEqual(canceled);
+        } finally {
+            release({toJSON: serialize});
+        }
+
+        await Promise.resolve();
+        expect(serialize).not.toHaveBeenCalled();
+    });
+
+    it('handles a late rejected mutation after returning cancellation', async () => {
+        const controller = new AbortController();
+        const removeListener = vi.spyOn(controller.signal, 'removeEventListener');
+        let reject!: (reason: Error) => void;
+        const pending = new Promise<void>((_, fail) => {
+            reject = fail;
+        });
+        const tool = tuiWebMcpFilterTool({
+            ...config,
+            setQuery: () => {
+                controller.abort();
+                return pending;
+            },
+        });
+        const result = tool.execute({query: 'Ada'}, {signal: controller.signal});
+
+        expect(await result).toEqual(canceled);
+        expect(removeListener).toHaveBeenCalledWith('abort', expect.any(Function));
+        reject(new Error('private data'));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
     it('never reports late success or serializes a canceled read snapshot', async () => {
         const controller = new AbortController();
         const serialize = vi.fn(() => ({private: true}));
