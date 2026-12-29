@@ -393,6 +393,50 @@ test('empty filter resets the page and rejects stale native pagination', async (
     });
 });
 
+test('records route remount clears filter, sorting and pagination together', async ({
+    page,
+}) => {
+    await page.goto('/records');
+    const tools = ['filterRecords', 'paginateRecords', 'readRecords', 'sortRecords'];
+    const call = (name: string, args: Record<string, unknown> = {}): Promise<unknown> =>
+        page.webmcp.callTool(name, args, {timeout: 3000});
+    const names = tuiTable(page.getByRole('table', {name: 'Fictional records'}))
+        .rows.getByRole('cell')
+        .and(page.locator('td:first-child'));
+    await expect.poll(() => registered(page)).toEqual(tools);
+    expect(await call('filterRecords', {query: 'Platform'})).not.toMatchObject({
+        isError: true,
+    });
+    expect(
+        await call('sortRecords', {column: 'name', direction: 'desc'}),
+    ).not.toMatchObject({isError: true});
+    expect(await call('paginateRecords', {page: 0, size: 4})).not.toMatchObject({
+        isError: true,
+    });
+    await expect(names).toHaveText(['Elias', 'Clara', 'Ada']);
+
+    const origin = await page.evaluate(() => performance.timeOrigin);
+    await page.getByRole('link', {name: 'Draft'}).click();
+    await expect.poll(() => registered(page)).toEqual(['saveLocalDraft']);
+    for (const name of tools) {
+        await expect(call(name)).rejects.toThrow();
+    }
+
+    await page.getByRole('link', {name: 'Records'}).click();
+    await expect.poll(() => registered(page)).toEqual(tools);
+    await expect(page.getByRole('textbox', {name: 'Filter records'})).toHaveValue('');
+    await expect(names).toHaveText(['Ada', 'Bruno']);
+    expect(await call('readRecords')).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"","direction":"asc","page":0,"size":2,"total":6,"ids":["ada","bruno"]}',
+            },
+        ],
+    });
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+});
+
 test('repeated native selection requests replace state without duplicating chips', async ({
     page,
 }) => {
