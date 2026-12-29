@@ -339,6 +339,60 @@ test('native page size changes and manual resizing agree without accepting incom
     expect(await snapshot()).toEqual(resized);
 });
 
+test('empty filter resets the page and rejects stale native pagination', async ({
+    page,
+}) => {
+    await page.goto('/records');
+    await expect
+        .poll(() => registered(page))
+        .toEqual(['filterRecords', 'paginateRecords', 'readRecords', 'sortRecords']);
+    const table = tuiTable(page.getByRole('table', {name: 'Fictional records'}));
+    const names = table.rows.getByRole('cell').and(page.locator('td:first-child'));
+    const paginate = (index: number, size: number): Promise<unknown> =>
+        page.webmcp.callTool('paginateRecords', {page: index, size}, {timeout: 3000});
+    const filter = (query: string): Promise<unknown> =>
+        page.webmcp.callTool('filterRecords', {query}, {timeout: 3000});
+    const snapshot = (): Promise<unknown> =>
+        page.webmcp.callTool('readRecords', {}, {timeout: 3000});
+
+    expect(await paginate(2, 2)).not.toMatchObject({isError: true});
+    await expect(names).toHaveText(['Elias', 'Farah']);
+    expect(await filter('No matching team')).not.toMatchObject({isError: true});
+    await expect(names).toHaveCount(0);
+    expect(await snapshot()).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"No matching team","direction":"asc","page":0,"size":2,"total":0,"ids":[]}',
+            },
+        ],
+    });
+    expect(await paginate(0, 4)).not.toMatchObject({isError: true});
+    const empty = await snapshot();
+    expect(empty).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"No matching team","direction":"asc","page":0,"size":4,"total":0,"ids":[]}',
+            },
+        ],
+    });
+    expect(await paginate(1, 4)).toMatchObject({isError: true});
+    expect(await snapshot()).toEqual(empty);
+    await expect(names).toHaveCount(0);
+
+    await page.getByRole('textbox', {name: 'Filter records'}).fill('');
+    await expect(names).toHaveText(['Ada', 'Bruno', 'Clara', 'Daria']);
+    expect(await snapshot()).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"","direction":"asc","page":0,"size":4,"total":6,"ids":["ada","bruno","clara","daria"]}',
+            },
+        ],
+    });
+});
+
 test('repeated native selection requests replace state without duplicating chips', async ({
     page,
 }) => {
