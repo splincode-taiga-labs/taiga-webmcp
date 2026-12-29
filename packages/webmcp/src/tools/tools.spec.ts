@@ -470,6 +470,33 @@ describe('WebMCP tools', () => {
         expect(setPagination).toHaveBeenCalledTimes(2);
     });
 
+    it('advertises the safe integer limit for page indices', async () => {
+        const setPagination = vi.fn();
+        const tool = tuiWebMcpPaginationTool({
+            name: 'paginate',
+            description: 'Change page',
+            pageSizes: [1],
+            getTotal: () => Number.MAX_SAFE_INTEGER,
+            setPagination,
+        });
+
+        expect(tool.inputSchema.properties.page).toEqual({
+            type: 'integer',
+            minimum: 0,
+            maximum: Number.MAX_SAFE_INTEGER,
+        });
+        expect(
+            (await tool.execute({page: Number.MAX_SAFE_INTEGER - 1, size: 1})).isError,
+        ).toBeUndefined();
+        expect(
+            (await tool.execute({page: Number.MAX_SAFE_INTEGER + 1, size: 1})).isError,
+        ).toBe(true);
+        expect(setPagination).toHaveBeenCalledExactlyOnceWith(
+            {page: Number.MAX_SAFE_INTEGER - 1, size: 1},
+            undefined,
+        );
+    });
+
     it('rejects invalid pagination configuration', () => {
         const config = {
             name: 'paginate',
