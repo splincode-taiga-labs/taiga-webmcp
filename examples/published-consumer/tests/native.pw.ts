@@ -563,3 +563,53 @@ test('required and normalized reserved draft values preserve the accepted title'
         await expect(saved).toHaveText('Accepted title');
     }
 });
+
+test('native and manual sorting reset the current page without changing the filter', async ({
+    page,
+}) => {
+    await page.goto('/records');
+    await expect
+        .poll(() => registered(page))
+        .toEqual(['filterRecords', 'paginateRecords', 'readRecords', 'sortRecords']);
+    const table = tuiTable(page.getByRole('table', {name: 'Fictional records'}));
+    const names = table.rows.getByRole('cell').and(page.locator('td:first-child'));
+    const pagination = tuiTablePagination(page.getByTestId('records-pagination'));
+    const snapshot = (): Promise<unknown> =>
+        page.webmcp.callTool('readRecords', {}, {timeout: 3000});
+
+    await page.getByRole('textbox', {name: 'Filter records'}).fill('Platform');
+    await expect(names).toHaveText(['Ada', 'Clara']);
+    await pagination.nextPage();
+    await expect(names).toHaveText(['Elias']);
+
+    const result: unknown = await page.webmcp.callTool(
+        'sortRecords',
+        {column: 'name', direction: 'desc'},
+        {timeout: 3000},
+    );
+    expect(result).not.toMatchObject({isError: true});
+    await expect(names).toHaveText(['Elias', 'Clara']);
+    await pagination.expectRange(1, 2);
+    expect(await snapshot()).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"Platform","direction":"desc","page":0,"size":2,"total":3,"ids":["elias","clara"]}',
+            },
+        ],
+    });
+
+    await pagination.nextPage();
+    await expect(names).toHaveText(['Ada']);
+    await page.getByRole('button', {name: 'Sort by name'}).click();
+    await expect(names).toHaveText(['Ada', 'Clara']);
+    await pagination.expectRange(1, 2);
+    expect(await snapshot()).toMatchObject({
+        content: [
+            {
+                type: 'text',
+                text: '{"query":"Platform","direction":"asc","page":0,"size":2,"total":3,"ids":["ada","clara"]}',
+            },
+        ],
+    });
+});
