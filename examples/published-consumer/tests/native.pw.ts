@@ -338,3 +338,45 @@ test('native page size changes and manual resizing agree without accepting incom
     await expect(names).toHaveText(['Elias', 'Farah']);
     expect(await snapshot()).toEqual(resized);
 });
+
+test('revoked selected options disappear from UI and snapshot until the route remounts', async ({
+    page,
+}) => {
+    await page.goto('/teams');
+    await expect.poll(() => registered(page)).toEqual(TOOLS);
+    const multi = control(page);
+
+    await multi.selectOptions(['Platform', 'Design Systems']);
+    await expectSnapshot(page, ['platform', 'design']);
+    await multi.input.press('Escape');
+    await expect(multi.input).toHaveAttribute('aria-expanded', 'false');
+    await page
+        .getByRole('button', {name: 'Remove Design Systems from available teams'})
+        .click();
+    await expect(multi.chips).toHaveText(['Platform']);
+    await expectSnapshot(page, ['platform'], ['platform', 'operations']);
+
+    const stale: unknown = await page.webmcp.callTool(
+        SET,
+        {ids: ['operations', 'design']},
+        {timeout: 3000},
+    );
+    expect(stale).toMatchObject({isError: true});
+    await expect(multi.chips).toHaveText(['Platform']);
+    await expectSnapshot(page, ['platform'], ['platform', 'operations']);
+
+    await page.getByRole('link', {name: 'Home'}).click();
+    await expect.poll(() => registered(page)).toEqual([]);
+    await page.getByRole('link', {name: 'Teams'}).click();
+    await expect.poll(() => registered(page)).toEqual(TOOLS);
+    await expectSnapshot(page, []);
+
+    const accepted: unknown = await page.webmcp.callTool(
+        SET,
+        {ids: ['operations', 'design']},
+        {timeout: 3000},
+    );
+    expect(accepted).toMatchObject({content: [{type: 'text', text: 'Selected 2 items'}]});
+    await expect(multi.chips).toHaveText(['Operations', 'Design Systems']);
+    await expectSnapshot(page, ['operations', 'design']);
+});
