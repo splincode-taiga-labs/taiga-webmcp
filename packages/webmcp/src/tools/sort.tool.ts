@@ -9,7 +9,7 @@ export function tuiWebMcpSortTool(config: TuiWebMcpSortOptions) {
 
     if (
         !columns.length ||
-        columns.some((column) => !column) ||
+        columns.some((column) => typeof column !== 'string' || !column) ||
         new Set(columns).size !== columns.length
     ) {
         throw new Error('columns must contain unique, non-empty names');

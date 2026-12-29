@@ -396,6 +396,18 @@ describe('WebMCP tools', () => {
         expect(() => tuiWebMcpSortTool({...config, columns: ['name', 'name']})).toThrow();
     });
 
+    it('rejects non-string columns from runtime configuration before registration', () => {
+        const config = {name: 'sort', description: 'Sort', setSort: vi.fn()};
+
+        for (const columns of [[42], ['name', true], ['name', {}]]) {
+            expect(() =>
+                tuiWebMcpSortTool({...config, columns: columns as string[]}),
+            ).toThrow('columns must contain unique, non-empty names');
+        }
+
+        expect(config.setSort).not.toHaveBeenCalled();
+    });
+
     it('navigates zero-based pages with allowed sizes', async () => {
         const setPagination = vi.fn();
         const tool = tuiWebMcpPaginationTool({
