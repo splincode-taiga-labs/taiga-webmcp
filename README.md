@@ -165,3 +165,5 @@ This tests the **browser's WebMCP API** and Angular's registration lifecycle, no
 `npm run test:e2e` runs Chromium against the **production build** in `dist/demo/browser`. Playwright starts a local static server at `127.0.0.1:4173`. The tests check deep-linkable API/Setup tabs, browser history, sidebar examples, logo/icon loading, tool output overflow, and mobile layout. CI installs Chromium and retains Playwright artifacts when failures occur.
 
 Run `npm run build:demo` before `npm run test:e2e`; these tests are not included in the unit-test command `npm test`.
+
+See [Resumable agent messages](docs/stateful-agent.md) for a conversation-aware tool and browser example.

@@ -129,6 +129,11 @@ bootstrapApplication(LifecycleFixture, {
             [
                 {path: '', component: HomeRoute},
                 {
+                    path: 'stateful-agent',
+                    loadComponent: () =>
+                        import('./stateful-agent').then((m) => m.StatefulAgent),
+                },
+                {
                     path: 'pending',
                     component: PendingRoute,
                     providers: [provideExperimentalWebMcpTools([pendingTool])],
