@@ -505,3 +505,32 @@ test('revoked selected options disappear from UI and snapshot until the route re
     await expect(multi.chips).toHaveText(['Operations', 'Design Systems']);
     await expectSnapshot(page, ['operations', 'design']);
 });
+
+test('native draft registration and local state reset on route revisit', async ({
+    page,
+}) => {
+    await page.goto('/draft');
+    const save = (title: string): Promise<unknown> =>
+        page.webmcp.callTool('saveLocalDraft', {title}, {timeout: 3000});
+    const saved = page.getByTestId('saved-draft');
+    await expect.poll(() => registered(page)).toEqual(['saveLocalDraft']);
+    expect(await save('First visit')).toMatchObject({
+        content: [{type: 'text', text: 'Form submitted successfully.'}],
+    });
+    await expect(saved).toHaveText('First visit');
+    const origin = await page.evaluate(() => performance.timeOrigin);
+
+    await page.getByRole('link', {name: 'Home'}).click();
+    await expect.poll(() => registered(page)).toEqual([]);
+    await expect(save('Stale request')).rejects.toThrow();
+
+    await page.getByRole('link', {name: 'Draft'}).click();
+    await expect.poll(() => registered(page)).toEqual(['saveLocalDraft']);
+    await expect(saved).toHaveText('Nothing saved');
+    await expect(page.getByRole('textbox', {name: 'Title'})).toHaveValue('');
+    expect(await save('Second visit')).toMatchObject({
+        content: [{type: 'text', text: 'Form submitted successfully.'}],
+    });
+    await expect(saved).toHaveText('Second visit');
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+});
