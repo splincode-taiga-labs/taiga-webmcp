@@ -56,6 +56,10 @@ export function tuiWebMcpSelectionTool(config: TuiWebMcpSelectionOptions) {
 
             const {label} = option;
 
+            if (typeof label !== 'string') {
+                return tuiWebMcpTextResult('Selection is not available', true);
+            }
+
             return resolveToolValue(
                 () => config.select(id, signal),
                 () => tuiWebMcpTextResult('Selected: ' + label),

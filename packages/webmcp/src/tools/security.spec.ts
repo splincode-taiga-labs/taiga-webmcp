@@ -126,6 +126,19 @@ describe('WebMCP safety contract', () => {
         expect(select).toHaveBeenCalledExactlyOnceWith('one', undefined);
     });
 
+    it('rejects an invalid selection label before changing application state', () => {
+        const select = vi.fn();
+        const label = Object.create(null) as string;
+        const tool = tuiWebMcpSelectionTool({
+            ...config,
+            options: () => [{id: 'one', label}],
+            select,
+        });
+
+        expect(tool.execute({id: 'one'}).isError).toBe(true);
+        expect(select).not.toHaveBeenCalled();
+    });
+
     it('rejects an empty option ID even when a subsequent read changes it', () => {
         const select = vi.fn();
         const getId = vi
