@@ -64,6 +64,8 @@ const confirmedSelection = {
 
 The example uses hypothetical application-owned services, not a new library API. The confirmation service must require a real human action, bind confirmation to the exact operation, and handle cancellation; the server must check authorization again. Validation failures do not call the mutation callback. Callback rejection produces a generic error, not a rollback: the application must avoid committing before its checks pass and handle partial failures and concurrent changes.
 
+For retryable writes, see the [idempotent operations reference](agent-idempotency.md).
+
 ## Native Signal Forms
 
 Use Angular's built-in form integration and the same submission authorization for both UI and agent calls. The inferred input schema does not enforce every business validation rule. In Angular 22.2.3, a failed native form submission returns text starting with "Form submission failed" and may not set `isError`. Invalid arguments can still populate the form model. Test that the business submission did not happen rather than assuming no UI state changed.

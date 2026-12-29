@@ -133,6 +133,11 @@ bootstrapApplication(LifecycleFixture, {
                     component: PendingRoute,
                     providers: [provideExperimentalWebMcpTools([pendingTool])],
                 },
+                {
+                    path: 'agent-idempotency',
+                    loadComponent: () =>
+                        import('./agent-idempotency').then((m) => m.AgentIdempotency),
+                },
             ],
             withHashLocation(),
             withAutoCleanupInjectors(),
