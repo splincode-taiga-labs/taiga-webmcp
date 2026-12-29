@@ -21,8 +21,8 @@ bundled revision.
 | ------------------------------------- | ------------ |
 | Angular                               | 22.2.3       |
 | Taiga UI                              | 5.36.0       |
-| Published `@taiga-ui-labs/webmcp`     | 0.2.0        |
-| Published `@taiga-ui-labs/playwright` | 1.4.0        |
+| Published `@taiga-ui-labs/webmcp`     | 0.8.0        |
+| Published `@taiga-ui-labs/playwright` | 1.7.0        |
 | Playwright Test                       | 1.64.1       |
 | Playwright Chromium headless shell    | 156.0.8078.4 |
 
