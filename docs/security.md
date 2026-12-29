@@ -2,6 +2,8 @@
 
 The helpers validate semantic arguments and format results. They are not an authorization layer, sandbox, data-loss prevention system, or user-confirmation UI. The host application remains responsible for authorization, business rules and side effects.
 
+For a returning-agent scenario, see [authorization on every call](agent-authorization.md).
+
 ## Tool annotations
 
 Angular 22.2 supports the native annotations below.

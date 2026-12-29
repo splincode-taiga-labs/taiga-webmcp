@@ -127,6 +127,11 @@ bootstrapApplication(LifecycleFixture, {
     providers: [
         provideRouter(
             [
+                {
+                    path: 'agent-authorization',
+                    loadComponent: () =>
+                        import('./agent-authorization').then((m) => m.AgentAuthorization),
+                },
                 {path: '', component: HomeRoute},
                 {
                     path: 'pending',
