@@ -534,3 +534,32 @@ test('native draft registration and local state reset on route revisit', async (
     await expect(saved).toHaveText('Second visit');
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
 });
+
+test('required and normalized reserved draft values preserve the accepted title', async ({
+    page,
+}) => {
+    await page.goto('/draft');
+    await expect.poll(() => registered(page)).toEqual(['saveLocalDraft']);
+    const saved = page.getByTestId('saved-draft');
+    const title = page.getByRole('textbox', {name: 'Title'});
+    const save = (value: string): Promise<unknown> =>
+        page.webmcp.callTool('saveLocalDraft', {title: value}, {timeout: 3000});
+
+    await save('Accepted title');
+    await expect(saved).toHaveText('Accepted title');
+
+    for (const [value, message] of [
+        ['', 'Enter a draft title.'],
+        ['  rEsErVeD  ', 'This example title is reserved.'],
+    ] as const) {
+        expect(await save(value)).toMatchObject({
+            content: [{type: 'text', text: 'Form submission failed:\ntitle: ' + message}],
+        });
+        await expect(saved).toHaveText('Accepted title');
+
+        await title.fill(value);
+        await page.getByRole('button', {name: 'Save local draft'}).click();
+        await expect(page.getByRole('alert')).toHaveText(message);
+        await expect(saved).toHaveText('Accepted title');
+    }
+});
