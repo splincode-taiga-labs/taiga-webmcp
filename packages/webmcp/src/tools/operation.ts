@@ -27,9 +27,29 @@ export function runTool(
             const finish = (value: TuiWebMcpResult) =>
                 signal?.aborted ? failure(signal) : value;
 
-            return result instanceof Promise
-                ? result.then(finish, () => failure(signal))
-                : finish(result);
+            if (!(result instanceof Promise)) {
+                return finish(result);
+            }
+
+            if (!signal) {
+                return result.then(finish, () => failure());
+            }
+
+            return new Promise<TuiWebMcpResult>((resolve) => {
+                const settle = (value: TuiWebMcpResult): void => {
+                    signal.removeEventListener('abort', cancel);
+                    resolve(value);
+                };
+                const cancel = (): void => settle(failure(signal));
+
+                signal.addEventListener('abort', cancel, {once: true});
+                // Observe late rejection even after the caller receives cancellation.
+                void result.then((value) => settle(finish(value)), cancel);
+
+                if (signal.aborted) {
+                    cancel();
+                }
+            });
         } catch {
             return failure(signal);
         }
